@@ -819,6 +819,7 @@ const ZH: Record<string, string> = {
   "Missing security header: {name}": "缺少安全响应头：{name}",
   "Security headers score {score}/100": "安全响应头得分 {score}/100",
   "Website could not be inspected: {detail}": "无法检测网站：{detail}",
+  "Skip to content": "跳到主要内容",
 };
 
 

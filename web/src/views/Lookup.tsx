@@ -333,7 +333,7 @@ export function Lookup() {
             }
           >
             {rawOpen ? (
-              <pre className="max-h-[360px] overflow-auto bg-inset p-4 font-mono text-[11px] leading-relaxed text-muted">
+              <pre tabIndex={0} className="max-h-[360px] overflow-auto bg-inset p-4 font-mono text-[11px] leading-relaxed text-muted">
                 {JSON.stringify(payload, null, 2)}
               </pre>
             ) : (

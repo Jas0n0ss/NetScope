@@ -121,11 +121,11 @@ export function KVGrid({
 }) {
   const t = useT();
   return (
-    <div className={cn('kv', className)}>
+    <div className={cn('kv', stacked && 'kv-dense', className)}>
       {rows.map((row, index) => (
         <div
           key={`${row.label}-${index}`}
-          className={cn('kv-row', stacked && 'flex-col gap-1', row.full && 'sm:col-span-2')}
+          className={cn('kv-row', stacked && 'flex-col gap-1', row.full && (stacked ? 'col-span-2' : 'sm:col-span-2'))}
         >
           <span className="kv-label">{t(row.label)}</span>
           <span
@@ -274,7 +274,7 @@ export function Terminal({
         </div>
         <div className="flex items-center gap-1">{actions}</div>
       </div>
-      <pre className="terminal whitespace-pre text-[10.5px] sm:text-[12px] !border-0" style={{ maxHeight }}>
+      <pre tabIndex={0} className="terminal whitespace-pre text-[10.5px] sm:text-[12px] !border-0" style={{ maxHeight }}>
         {content}
       </pre>
     </div>

@@ -62,6 +62,11 @@ export function CommandPalette({
           <Search size={15} className="text-acid" />
           <input
             ref={inputRef}
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="palette-list"
+            aria-activedescendant={results[index] ? `palette-${results[index].id}` : undefined}
+            aria-label={t('Jump to a tool or run an action…')}
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
@@ -88,13 +93,17 @@ export function CommandPalette({
           <kbd className="border border-edge px-1.5 py-0.5 font-mono text-[9px] text-dim">esc</kbd>
         </div>
 
-        <ul className="max-h-[64vh] overflow-y-auto p-1.5">
+        <ul id="palette-list" role="listbox" className="max-h-[64vh] overflow-y-auto p-1.5">
           {results.map((item, itemIndex) => {
             const Icon = item.icon;
             return (
               <li key={item.id}>
                 <button
                   type="button"
+                  id={`palette-${item.id}`}
+                  role="option"
+                  aria-selected={itemIndex === index}
+                  tabIndex={-1}
                   onMouseEnter={() => setIndex(itemIndex)}
                   onClick={() => {
                     item.run();

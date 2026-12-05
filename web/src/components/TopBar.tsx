@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Command, Menu, Moon, Settings2, Sun } from 'lucide-react';
+import { Command, Download, Menu, Moon, Settings2, Sun, WifiOff } from 'lucide-react';
+import { promptInstall, useCanInstall, useOnline } from '../lib/pwa';
 import { localClock } from '../lib/format';
 import type { ViewMeta } from '../lib/views';
 import { useLang, useT, toggleLang } from '../lib/i18n';
@@ -23,6 +24,8 @@ export function TopBar({
   const t = useT();
   const lang = useLang();
   const theme = useResolvedTheme();
+  const canInstall = useCanInstall();
+  const online = useOnline();
   const [clock, setClock] = useState(() => localClock());
 
   useEffect(() => {
@@ -69,6 +72,27 @@ export function TopBar({
             {t(apiOnline ? 'api' : 'static')}
           </span>
         </div>
+
+        {!online && (
+          <span
+            className="flex items-center gap-1.5 border border-amber/40 px-2 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-amber"
+            title={t('Offline: local tools still work')}
+          >
+            <WifiOff size={12} /> <span className="hidden sm:inline">{t('offline')}</span>
+          </span>
+        )}
+
+        {canInstall && (
+          <button
+            type="button"
+            className="icon-btn w-auto gap-1.5 px-2 font-mono text-[10px] uppercase tracking-[0.12em] text-acid"
+            onClick={() => void promptInstall()}
+            aria-label={t('Install app')}
+            title={t('Install app')}
+          >
+            <Download size={14} /> <span className="hidden md:inline">{t('Install')}</span>
+          </button>
+        )}
 
         <button
           type="button"

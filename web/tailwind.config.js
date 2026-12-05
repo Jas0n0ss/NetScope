@@ -20,8 +20,8 @@ export default {
         sky: 'rgb(var(--c-sky) / <alpha-value>)',
       },
       fontFamily: {
-        sans: ['InterVariable', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
-        mono: ['JetBrains MonoVariable', 'JetBrains Mono', 'SFMono-Regular', 'Menlo', 'monospace'],
+        sans: ['Inter Variable', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+        mono: ['JetBrains Mono Variable', 'JetBrains Mono', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       letterSpacing: {
         micro: '0.18em',

@@ -15,25 +15,9 @@ import { errorMessage, isTimeoutError, readCappedBytes } from './util';
 import { isIP } from './ip';
 import { sslLabsInfo } from './ssllabs';
 
-export interface TlsDetails {
-  subject: string;
-  issuer: string;
-  valid_from: string;
-  valid_to: string;
-  days_remaining: number;
-  sans: string[];
-  serial: string;
-  fingerprint_sha256: string;
-  version: string;
-  cipher: string;
-  source: string;
-}
+import type { TlsDetails, TlsError, TlsResult } from '../../../shared/api';
 
-export interface TlsError {
-  error: string;
-}
-
-export type TlsResult = TlsDetails | TlsError;
+export type { TlsDetails, TlsError, TlsResult };
 
 export function isTlsError(value: TlsResult): value is TlsError {
   return typeof (value as TlsError).error === 'string';

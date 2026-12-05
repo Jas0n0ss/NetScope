@@ -10,6 +10,7 @@ import { auditHeaders } from './tools';
 import { daysBetween } from './format';
 import { emailDetail, headerDetail, type TFn } from './i18n';
 import type { DnsResult, HeaderAudit, RdapResult } from './types';
+import { isTlsDetails, type InspectResponse } from '../../shared/api';
 
 export type Severity = 'pass' | 'warn' | 'fail';
 export type SectionId = 'dns' | 'registry' | 'email' | 'web';
@@ -39,7 +40,7 @@ export type ReportInputs = {
   dns: DnsSnapshot | null;
   rdap: RdapResult | null;
   email: EmailReport | null;
-  web: any | null;
+  web: InspectResponse | null;
   webError: string | null;
   apiOnline: boolean;
   now?: Date;
@@ -218,7 +219,7 @@ export function scoreReport(inputs: ReportInputs, elapsedMs = 0): HealthReport {
       base += 20;
       add('web', 'https', 'pass', 'Served over HTTPS');
     } else add('web', 'https', 'fail', 'Final page is served over plain HTTP');
-    const tlsDays = web.tls ? daysBetween(web.tls.valid_to, now) : null;
+    const tlsDays = isTlsDetails(web.tls) ? daysBetween(web.tls.valid_to, now) : null;
     if (tlsDays === null) {
       base += 10;
     } else if (tlsDays < 0) {

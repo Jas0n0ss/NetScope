@@ -67,29 +67,9 @@ function absoluteUrl(base: string, reference: string): string {
   }
 }
 
-export interface PageMetadata {
-  title: string;
-  description: string;
-  canonical: string;
-  robots: string;
-  viewport: string;
-  generator: string;
-  lang: string;
-  favicon: string;
-  og: {
-    title: string;
-    description: string;
-    image: string;
-    type: string;
-    site_name: string;
-  };
-  twitter: {
-    card: string;
-    title: string;
-    description: string;
-    image: string;
-  };
-}
+import type { PageMetadata } from '../../../shared/api';
+
+export type { PageMetadata };
 
 export function extractMetadata(html: string, baseUrl: string): PageMetadata {
   const meta: Record<string, string> = {};

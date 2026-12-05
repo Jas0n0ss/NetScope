@@ -6,6 +6,7 @@
 import type { DnsAnswer, DnsResult, IPInfo, MyIP, RdapResult } from './types';
 import { isIPv4, isIPv6, isIP, reverseDnsName } from './tools';
 import { getApiBase } from './store';
+import type { HealthResponse, InspectResponse, PortResponse, SmtpResponse } from '../../shared/api';
 
 export class ApiError extends Error {
   code: string;
@@ -517,7 +518,7 @@ export async function rdapLookup(kind: 'domain' | 'ip', rawValue: string): Promi
 
 /* --------------------------- optional API ----------------------------- */
 
-export type ApiHealth = { online: boolean; base: string; error: string | null; data?: any };
+export type ApiHealth = { online: boolean; base: string; error: string | null; data?: HealthResponse };
 
 // The Settings dialog writes the base through lib/store; read it from the same key.
 export { getApiBase };
@@ -558,7 +559,7 @@ export function invalidateHealthCache(): void {
   healthCache = null;
 }
 
-function requireOnline(payload: any): any {
+function requireOnline<T>(payload: any): T {
   if (!payload || payload.ok !== true) {
     const message = payload?.error?.message || payload?.error || 'The inspector API returned an unexpected response.';
     throw new ApiError(String(message), payload?.error?.code || 'api_error', { hint: payload?.error?.hint || '' });
@@ -566,17 +567,17 @@ function requireOnline(payload: any): any {
   return payload;
 }
 
-export async function inspectWebsite(url: string): Promise<any> {
-  return requireOnline(await fetchJSON(apiUrl(`/api/inspect?url=${encodeURIComponent(url)}`), { timeout: 30000 }));
+export async function inspectWebsite(url: string): Promise<InspectResponse> {
+  return requireOnline<InspectResponse>(await fetchJSON(apiUrl(`/api/inspect?url=${encodeURIComponent(url)}`), { timeout: 30000 }));
 }
 
-export async function checkSMTP(host: string, port: number, mode = 'auto'): Promise<any> {
+export async function checkSMTP(host: string, port: number, mode = 'auto'): Promise<SmtpResponse> {
   const params = new URLSearchParams({ host, port: String(port), mode });
-  return requireOnline(await fetchJSON(apiUrl(`/api/smtp?${params.toString()}`), { timeout: 30000 }));
+  return requireOnline<SmtpResponse>(await fetchJSON(apiUrl(`/api/smtp?${params.toString()}`), { timeout: 30000 }));
 }
 
-export async function checkPort(host: string, port: number): Promise<any> {
-  return requireOnline(
+export async function checkPort(host: string, port: number): Promise<PortResponse> {
+  return requireOnline<PortResponse>(
     await fetchJSON(apiUrl(`/api/port?host=${encodeURIComponent(host)}&port=${encodeURIComponent(port)}`), {
       timeout: 12000,
     }),

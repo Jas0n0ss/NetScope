@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { setRouteParams, useRouteParams } from '../lib/route';
+import { isTlsDetails, type InspectResponse } from '../../shared/api';
 import {
   ArrowRight,
   Calculator,
@@ -50,7 +51,7 @@ export function Website({
   const [retrying, setRetrying] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [report, setReport] = useState<any>(null);
+  const [report, setReport] = useState<InspectResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [rawOpen, setRawOpen] = useState(false);
 
@@ -80,15 +81,16 @@ export function Website({
   }
 
   const audit = report ? auditHeaders(report.headers || {}, { https: Boolean(report.https) }) : null;
-  const tls = report?.tls;
+  const tlsError = report?.tls && !isTlsDetails(report.tls) ? report.tls.error : null;
+  const tls = isTlsDetails(report?.tls) ? report!.tls : null;
   const expiresIn = tls ? daysBetween(tls.valid_to) : null;
   const redirects = Array.isArray(report?.redirects) ? report.redirects : [];
   const headers: Record<string, any> = report?.headers || {};
   const headerNames = Object.keys(headers).sort((a, b) => a.localeCompare(b));
-  const meta = report?.meta || {};
-  const og = meta.og || {};
-  const twitter = meta.twitter || {};
-  const sans: string[] = Array.isArray(tls?.sans) ? tls.sans : [];
+  const meta: Partial<InspectResponse['meta']> = report?.meta || {};
+  const og: Partial<InspectResponse['meta']['og']> = meta.og || {};
+  const twitter: Partial<InspectResponse['meta']['twitter']> = meta.twitter || {};
+  const sans: string[] = Array.isArray(tls?.sans) ? tls!.sans : [];
 
   return (
     <div className="space-y-4">
@@ -294,8 +296,8 @@ export function Website({
                   <p className="text-[11.5px] leading-relaxed text-dim">
                     {t('This page was served over plain HTTP, so there is no certificate to present.')}
                   </p>
-                ) : tls?.error ? (
-                  <ErrorState message={t('Certificate details unavailable')} hint={tls.error} />
+                ) : tlsError || !tls ? (
+                  <ErrorState message={t('Certificate details unavailable')} hint={tlsError ?? undefined} />
                 ) : (
                   <>
                     <KVGrid

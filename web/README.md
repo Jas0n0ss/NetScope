@@ -5,7 +5,7 @@ RDAP, email authentication, website/TLS inspection, subnet math and client signa
 no analytics, no server-side logging.
 
 This is the Vite + React rewrite of the original vanilla/Flask front end. It lives in `web/` and leaves the
-legacy app (`index.html`, `assets/`, `pyapp/`) untouched.
+archived vanilla console in [`../legacy`](../legacy/README.md); the Flask API in `../pyapp` serves this build in the Docker image.
 
 ![Overview](docs/screenshots/overview.png)
 
@@ -33,6 +33,18 @@ needed at the edge. `public/_redirects` is included for safety if path routing i
 | 5 | `#/website` | Header audit, redirect chain, TLS certificate and metadata — requires the inspector API |
 | 6 | `#/tools` | Subnet/CIDR math, IP conversion, URL anatomy, latency probe, WebRTC ICE check, TCP port check |
 | 7 | `#/browser` | UA parse, viewport/DPR, hardware, storage, WebGL/WebGPU, privacy flags, reported link |
+| 8 | `#/report` | Domain health report: DNS, RDAP, email auth and website/TLS scored 0–100, with Markdown/JSON/PDF export |
+
+Every view writes its query into the hash (`#/dns?name=example.com&type=MX`, `#/report?domain=example.com`), so
+results can be shared by link, and Back/Forward move between views. The DNS view can **Compare all** resolvers
+(Cloudflare, Google, AliDNS) side by side; the email view auto-discovers DKIM selectors.
+
+## Install as an app (PWA)
+
+The console is an installable Progressive Web App: the browser's install prompt (or **Install** in the top bar /
+command palette) adds it to the dock or home screen. A service worker precaches the app shell, so it opens offline
+and the local tools (subnet, conversions, URL anatomy, browser signals) keep working; network lookups and `/api/*`
+always go to the network. After a deploy, open tabs offer a **Reload** to pick up the new version.
 
 ![DNS](docs/screenshots/dns.png)
 ![Email audit](docs/screenshots/email.png)
@@ -64,17 +76,18 @@ top bar (`中` / `EN`, sun / moon) or from **Settings → Locale preferences**.
 
 ```bash
 cd web
-npm install
+npm ci
 npm run dev        # http://localhost:5180
-npm run build      # typecheck + production build to dist/
+npm test           # Vitest: tools, email scoring, report scoring, routing, SSRF guards, rate limiter
+npm run build      # typecheck (app + Functions) + production build to dist/
 npm run preview    # serve dist/
 ```
 
-Node 18+ recommended.
+Node 20+. `package-lock.json` is committed; CI runs typecheck, tests and build on every push and pull request.
 
 ## Deploy to Cloudflare Pages
 
-Live: **https://netscope-160.pages.dev** (Pages project `netscope`, production branch `main`).
+Live: **https://lsp.404x.io** (Pages project `netscope`, production branch `main`; also https://netscope-160.pages.dev).
 
 **CLI** — Wrangler is a dev dependency, so no global install is needed:
 
@@ -109,8 +122,11 @@ Functions in [`functions/`](functions/README.md) — no separate backend or conf
 Runtime notes: Workers cannot read peer certificates, so TLS details are reconstructed — first from the SSL Labs
 cached analysis (fast for public hosts), then from Certificate Transparency (`crt.sh`), with successful lookups
 cached for an hour; `version`/`cipher` stay empty when the data comes from a log. Outbound port 25 is blocked by
-Cloudflare, so SMTP probing uses 465/587/2525, and Cloudflare-owned IP ranges cannot be dialled at all. The rate
-limiter is per-isolate. Leave **Settings → Inspector API** empty to use this origin, or point it at an
+Cloudflare, so SMTP probing uses 465/587/2525, and Cloudflare-owned IP ranges cannot be dialled at all. Rate
+limits are enforced per isolate in memory and per Cloudflare data centre through the Cache API (custom domains
+only); if the runtime provides a `RATE_LIMITER` [rate limiting binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/),
+it is applied as well. The request/response shapes live in [`shared/api.ts`](shared/api.ts) and are imported by
+both the Functions and the client. Leave **Settings → Inspector API** empty to use this origin, or point it at an
 absolute URL to use another instance. The legacy Flask app in `../pyapp` still implements the same contract for
 self-hosting.
 
@@ -128,7 +144,7 @@ npm run dev:api     # wrangler pages dev dist — serves dist/ + the API locally
 
 ## Keyboard
 
-- `1`–`7` jump between views
+- `1`–`8` jump between views
 - `⌘K` / `Ctrl+K` command palette
 - `↑` `↓` `↵` `esc` inside the palette
 

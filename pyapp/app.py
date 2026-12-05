@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import ipaddress
 import math
+import mimetypes
 import os
 import re
 import socket
@@ -34,7 +35,7 @@ except Exception:  # pragma: no cover - exercised only when the dependency is ab
     dns = None
     HAVE_DNS = False
 
-APP_VERSION = "2.0.0"
+APP_VERSION = "2.1.0"
 USER_AGENT = "NetScope/2.0 (+https://github.com/Jas0n0ss/lsp)"
 MAX_REDIRECTS = 5
 MAX_BODY_BYTES = 2 * 1024 * 1024
@@ -53,6 +54,7 @@ CSP = (
     "font-src 'self'; "
     "connect-src 'self' https: http://localhost:* http://127.0.0.1:*; "
     "manifest-src 'self'; "
+    "worker-src 'self'; "
     "base-uri 'self'; "
     "form-action 'self'; "
     "frame-ancestors 'none'; "
@@ -68,7 +70,29 @@ BLOCKED_HOSTNAMES = {
     "169.254.169.254",
 }
 BLOCKED_SUFFIXES = (".local", ".internal", ".localhost", ".home.arpa", ".localdomain")
-ALLOWED_STATIC = {"index.html", "site.webmanifest", "robots.txt", "favicon.ico"}
+ALLOWED_STATIC = {
+    "index.html",
+    "robots.txt",
+    "favicon.ico",
+    "favicon.svg",
+    "manifest.webmanifest",
+    "site.webmanifest",
+    "sw.js",
+    "theme-boot.js",
+}
+ALLOWED_STATIC_PREFIXES = ("assets/", "icons/")
+ALLOWED_STATIC_PATTERN = re.compile(r"^workbox-[\w-]+\.js$")
+mimetypes.add_type("application/manifest+json", ".webmanifest")
+NO_CACHE_STATIC = {"index.html", "sw.js", "manifest.webmanifest", "theme-boot.js"}
+
+
+def default_static_root() -> Path:
+    """Serve the React build (web/dist) when it exists, else the archived vanilla app."""
+    repo = Path(__file__).resolve().parent.parent
+    for candidate in (repo / "web" / "dist", repo / "legacy"):
+        if (candidate / "index.html").is_file():
+            return candidate
+    return repo
 
 
 # --------------------------------------------------------------------------- #
@@ -850,7 +874,7 @@ def create_app(static_dir: str | os.PathLike | None = None) -> Flask:
     static_root = Path(
         static_dir
         or os.environ.get("STATIC_DIR")
-        or Path(__file__).resolve().parent.parent
+        or default_static_root()
     ).resolve()
 
     app = Flask(__name__, static_folder=None)
@@ -931,16 +955,25 @@ def create_app(static_dir: str | os.PathLike | None = None) -> Flask:
 
     @app.get("/favicon.ico")
     def favicon():
-        return send_from_directory(static_root, "assets/favicon.svg", max_age=86400, mimetype="image/svg+xml")
+        name = "favicon.svg" if (static_root / "favicon.svg").is_file() else "assets/favicon.svg"
+        return send_from_directory(static_root, name, max_age=86400, mimetype="image/svg+xml")
 
     @app.get("/<path:filename>")
     def static_file(filename: str):
         if filename.startswith("api/"):
             abort(404)
-        allowed = filename in ALLOWED_STATIC or filename.startswith("assets/")
+        allowed = (
+            filename in ALLOWED_STATIC
+            or filename.startswith(ALLOWED_STATIC_PREFIXES)
+            or ALLOWED_STATIC_PATTERN.match(filename) is not None
+        )
         if not allowed:
             abort(404)
-        return send_from_directory(static_root, filename, max_age=3600)
+        if filename in NO_CACHE_STATIC:
+            return send_from_directory(static_root, filename, max_age=0)
+        # Vite fingerprints everything under assets/, so it can be cached for a year.
+        max_age = 31536000 if filename.startswith("assets/") and (static_root / "manifest.webmanifest").is_file() else 3600
+        return send_from_directory(static_root, filename, max_age=max_age)
 
     # ---------- IP ----------
     def public_ip_payload() -> dict:

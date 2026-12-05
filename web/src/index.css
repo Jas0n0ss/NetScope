@@ -293,3 +293,44 @@ html[data-theme='light'] {
     display: none;
   }
 }
+
+/* Printing (Domain report → Print / PDF): drop the shell chrome, keep panels readable on paper. */
+@media print {
+  aside,
+  header.sticky,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  html,
+  html[data-theme] {
+    --c-void: 255 255 255;
+    --c-panel: 255 255 255;
+    --c-raise: 248 249 244;
+    --c-inset: 255 255 255;
+    --c-line: 208 213 202;
+    --c-edge: 165 174 158;
+    --c-ink: 16 19 15;
+    --c-muted: 84 93 84;
+    --c-dim: 110 120 109;
+    --c-acid: 16 19 15;
+    --c-teal: 10 92 82;
+    --c-amber: 150 84 0;
+    --c-danger: 176 32 32;
+    --c-sky: 26 60 168;
+    --c-wash: 0 0 0;
+    --c-grid: 255 255 255;
+  }
+  html,
+  body {
+    background: #fff !important;
+    background-image: none !important;
+  }
+  .lg\:pl-\[252px\] {
+    padding-left: 0 !important;
+  }
+  .panel {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+}

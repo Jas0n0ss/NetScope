@@ -347,7 +347,24 @@ const RESOLVERS = {
       `https://dns.google/resolve?name=${encodeURIComponent(name)}&type=${encodeURIComponent(type)}`,
     headers: { Accept: 'application/dns-json' } as Record<string, string>,
   },
+  alidns: {
+    name: 'AliDNS',
+    // AliDNS expects the numeric RR type.
+    build: (name: string, type: string) =>
+      `https://dns.alidns.com/resolve?name=${encodeURIComponent(name)}&type=${typeNumber(type)}`,
+    headers: { Accept: 'application/dns-json' } as Record<string, string>,
+  },
 };
+
+export type ResolverId = keyof typeof RESOLVERS;
+export const RESOLVER_IDS = Object.keys(RESOLVERS) as ResolverId[];
+export const resolverName = (id: ResolverId): string => RESOLVERS[id].name;
+
+function typeNumber(type: string): string {
+  const upper = type.toUpperCase();
+  const entry = Object.entries(DNS_TYPES).find(([, label]) => label === upper);
+  return entry ? entry[0] : upper;
+}
 
 function normalizeDns(
   data: any,
@@ -374,15 +391,18 @@ function normalizeDns(
   };
 }
 
-export async function dohQuery(rawName: string, type = 'A', resolverId: keyof typeof RESOLVERS = 'cloudflare'): Promise<DnsResult> {
+function queryName(rawName: string, type: string): string {
   let name = String(rawName ?? '').trim().replace(/^\[|\]$/g, '');
   if (!name) throw new ApiError('Enter a domain name or IP address.', 'invalid_input');
   if (type === 'PTR' && isIP(name)) name = reverseDnsName(name) as string;
-  name = name.replace(/\.$/, '');
+  return name.replace(/\.$/, '');
+}
 
-  const order = [resolverId, resolverId === 'cloudflare' ? 'google' : 'cloudflare'].filter(
-    (id) => RESOLVERS[id as keyof typeof RESOLVERS],
-  ) as (keyof typeof RESOLVERS)[];
+export async function dohQuery(rawName: string, type = 'A', resolverId: ResolverId = 'cloudflare', fallback = true): Promise<DnsResult> {
+  const name = queryName(rawName, type);
+  const order: ResolverId[] = fallback
+    ? [resolverId, ...(['cloudflare', 'google'] as ResolverId[]).filter((id) => id !== resolverId)]
+    : [resolverId];
 
   let lastError: unknown;
   for (const id of order) {
@@ -396,6 +416,33 @@ export async function dohQuery(rawName: string, type = 'A', resolverId: keyof ty
     }
   }
   throw lastError instanceof Error ? lastError : new ApiError('DNS resolution failed.', 'dns_failed');
+}
+
+export type ResolverComparison = {
+  id: ResolverId;
+  name: string;
+  result: DnsResult | null;
+  error: string | null;
+  /** Sorted answer data of the queried type, used to compare resolvers. */
+  fingerprint: string;
+};
+
+/** Ask every resolver the same question (no fallback) to spot propagation gaps or filtering. */
+export async function compareResolvers(rawName: string, type = 'A'): Promise<ResolverComparison[]> {
+  const settled = await Promise.allSettled(RESOLVER_IDS.map((id) => dohQuery(rawName, type, id, false)));
+  return settled.map((outcome, index) => {
+    const id = RESOLVER_IDS[index];
+    if (outcome.status === 'rejected') {
+      return { id, name: RESOLVERS[id].name, result: null, error: (outcome.reason as Error)?.message || 'Failed', fingerprint: '' };
+    }
+    const result = outcome.value;
+    const fingerprint = `${result.status}|${result.answers
+      .filter((answer) => answer.typeName === type.toUpperCase())
+      .map((answer) => answer.data.toLowerCase().replace(/\.$/, ''))
+      .sort()
+      .join(',')}`;
+    return { id, name: RESOLVERS[id].name, result, error: null, fingerprint };
+  });
 }
 
 /* -------------------------------- RDAP -------------------------------- */

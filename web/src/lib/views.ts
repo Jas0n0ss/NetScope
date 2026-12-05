@@ -1,5 +1,6 @@
 import {
   Activity,
+  ClipboardCheck,
   Fingerprint,
   Gauge,
   Mail,
@@ -11,7 +12,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-export type ViewId = 'overview' | 'lookup' | 'dns' | 'email' | 'website' | 'tools' | 'browser';
+export type ViewId = 'overview' | 'lookup' | 'dns' | 'email' | 'website' | 'report' | 'tools' | 'browser';
 
 export type ViewMeta = {
   id: ViewId;
@@ -74,6 +75,16 @@ export const VIEWS: ViewMeta[] = [
     group: 'inspect',
     key: '5',
     icon: ShieldCheck,
+  },
+  {
+    id: 'report',
+    label: 'Report',
+    title: 'Domain health report',
+    kicker: 'audit',
+    description: 'DNS, registry, email and website in one scored report',
+    group: 'inspect',
+    key: '8',
+    icon: ClipboardCheck,
   },
   {
     id: 'tools',

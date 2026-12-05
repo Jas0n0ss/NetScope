@@ -719,5 +719,14 @@ const ZH: Record<string, string> = {
     '浏览器无法读取跨域响应头和证书链，因此响应头、重定向、TLS 与元数据由本站自带的 API 获取。请稍后重试；如果你自建了 NetScope 实例，也可以在设置中指向它。',
   'Inspector API is back online': '检测 API 已恢复',
   'Still unreachable': '仍然无法连接',
+  'NetScope installed': 'NetScope 已安装',
+  'A new version of NetScope is available.': 'NetScope 有新版本可用。',
+  Reload: '重新加载',
+  'NetScope is ready to work offline.': 'NetScope 已可离线使用。',
+  'Offline: local tools still work': '离线：本地工具仍可使用',
+  'Install app': '安装应用',
+  Install: '安装',
+  'PWA · works offline': 'PWA · 可离线使用',
 };
+
 

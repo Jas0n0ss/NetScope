@@ -10,6 +10,7 @@ import { clearDnsHistory, clearHistory } from './lib/store';
 import { copyText } from './lib/format';
 import { VIEWS, viewById, type ViewId } from './lib/views';
 import { goTo, parseHash } from './lib/route';
+import { promptInstall, useCanInstall } from './lib/pwa';
 import { useT } from './lib/i18n';
 import { Overview } from './views/Overview';
 import { Lookup } from './views/Lookup';
@@ -29,6 +30,7 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [ip, setIp] = useState<string | null>(null);
   const [apiOnline, setApiOnline] = useState(false);
+  const canInstall = useCanInstall();
   // Views stay mounted after their first visit so switching away keeps their results.
   const [visited, setVisited] = useState<Set<ViewId>>(() => new Set([readHash()]));
 
@@ -119,8 +121,18 @@ export function App() {
           toast(t('Local history cleared'), 'good');
         },
       },
+      ...(canInstall
+        ? [
+            {
+              id: 'install',
+              label: t('Install app'),
+              hint: t('PWA · works offline'),
+              run: () => void promptInstall(),
+            },
+          ]
+        : []),
     ],
-    [ip, navigate, t],
+    [ip, navigate, t, canInstall],
   );
 
   const views: Record<ViewId, JSX.Element> = {

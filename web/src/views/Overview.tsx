@@ -190,6 +190,7 @@ export function Overview({ onNavigate }: { onNavigate: (id: ViewId) => void }) {
   const shortcuts: { id: ViewId; label: string; hint: string; icon: any }[] = [
     { id: 'lookup', label: 'Address lookup', hint: 'geo + rdap', icon: Search },
     { id: 'dns', label: 'DNS resolver', hint: 'doh + dig', icon: Network },
+    { id: 'report', label: 'Domain report', hint: 'dns · email · web score', icon: ShieldCheck },
     { id: 'email', label: 'Mail auth', hint: 'spf · dkim · dmarc', icon: Mail },
     { id: 'tools', label: 'Network tools', hint: 'subnet · url · probes', icon: Wrench },
   ];

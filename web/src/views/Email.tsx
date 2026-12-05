@@ -3,7 +3,7 @@ import { setRouteParams, useRouteParams } from '../lib/route';
 import { Download, Mail, Play, ServerCog, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { Badge, Busy, CopyButton, ErrorState, Gauge, Panel, SectionTitle, Terminal } from '../components/ui';
 import { toast } from '../components/toast';
-import { auditEmail, type EmailCheck, type EmailReport } from '../lib/email';
+import { auditEmail, isAutoSelector, type EmailCheck, type EmailReport } from '../lib/email';
 import { checkSMTP } from '../lib/net';
 import { combinedDig } from '../lib/dig';
 import { cn, downloadFile } from '../lib/format';
@@ -11,7 +11,7 @@ import { emailDetail, useT } from '../lib/i18n';
 
 const NEXT_STEPS: Record<string, string> = {
   spf: 'Publish exactly one SPF record that covers every sending service.',
-  dkim: 'Verify the selector — common values are google, s1, mail, or the one issued by your ESP.',
+  dkim: 'Auto mode tries common selectors; if none match, enter the selector issued by your mail provider.',
   dmarc: 'Tighten the policy to p=quarantine or p=reject once alignment is clean.',
   'mta-sts': 'Publish a policy file at mta-sts.<domain> and reference it from the DNS record.',
   'tls-rpt': 'Add a TLS-RPT record so senders report failed TLS handshakes.',
@@ -36,7 +36,7 @@ const capabilityChips = (payload: any): string[] => {
 export function Email() {
   const t = useT();
   const [domain, setDomain] = useState('');
-  const [selector, setSelector] = useState('default');
+  const [selector, setSelector] = useState('auto');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<EmailReport | null>(null);
@@ -50,7 +50,7 @@ export function Email() {
   useRouteParams('email', (params) => {
     const preset = params.get('domain');
     if (!preset) return;
-    const presetSelector = params.get('selector') || 'default';
+    const presetSelector = params.get('selector') || 'auto';
     setDomain(preset);
     setSelector(presetSelector);
     void run(preset, presetSelector);
@@ -63,7 +63,7 @@ export function Email() {
     try {
       const result = await auditEmail(target, dkimSelector);
       setReport(result);
-      setRouteParams('email', { domain: result.domain, selector: dkimSelector === 'default' ? null : dkimSelector });
+      setRouteParams('email', { domain: result.domain, selector: isAutoSelector(dkimSelector) ? null : dkimSelector });
       if (!smtpHost) setSmtpHost(result.mx[0] || `mail.${result.domain}`);
     } catch (reason) {
       setError((reason as Error).message);
@@ -121,6 +121,9 @@ export function Email() {
               className="input w-28"
               value={selector}
               onChange={(event) => setSelector(event.target.value)}
+              placeholder="auto"
+              aria-label={t('dkim selector')}
+              title={t('Leave on auto to try common selectors')}
               spellCheck={false}
             />
           </div>

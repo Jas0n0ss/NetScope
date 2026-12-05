@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { setRouteParams, useRouteParams } from '../lib/route';
 import {
   ArrowRight,
   Calculator,
@@ -36,13 +37,29 @@ const normalizeUrl = (raw: string): string => {
   return url.href;
 };
 
-export function Website({ apiOnline, onOpenSettings }: { apiOnline: boolean; onOpenSettings: () => void }) {
+export function Website({
+  apiOnline,
+  onOpenSettings,
+  onRetry,
+}: {
+  apiOnline: boolean;
+  onOpenSettings: () => void;
+  onRetry: () => Promise<boolean>;
+}) {
   const t = useT();
+  const [retrying, setRetrying] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [report, setReport] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
   const [rawOpen, setRawOpen] = useState(false);
+
+  useRouteParams('website', (params) => {
+    const preset = params.get('url');
+    if (!preset) return;
+    setInput(preset);
+    void run(preset);
+  });
 
   async function run(target = input) {
     setLoading(true);
@@ -52,6 +69,7 @@ export function Website({ apiOnline, onOpenSettings }: { apiOnline: boolean; onO
       setInput(url);
       const result = await inspectWebsite(url);
       setReport(result);
+      setRouteParams('website', { url });
       toast(t('Inspected {host}', { host: new URL(result.final_url || url).hostname }), 'good');
     } catch (reason) {
       setError(t((reason as Error).message));
@@ -85,53 +103,35 @@ export function Website({ apiOnline, onOpenSettings }: { apiOnline: boolean; onO
           <div className="flex items-center gap-2 border-b border-amber/20 bg-amber/[0.06] px-4 py-2">
             <TriangleAlert size={13} className="text-amber" />
             <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-amber">
-              {t('inspector api required')}
+              {t('inspector api unreachable')}
             </span>
           </div>
-          <div className="grid gap-6 p-5 md:grid-cols-[1.4fr_1fr]">
-            <div>
-              <h3 className="text-[17px] leading-tight text-ink">{t('Headers, TLS and metadata need a server.')}</h3>
-              <p className="mt-2 max-w-lg text-[12.5px] leading-relaxed text-muted">
-                {t('Browsers cannot read cross-origin response headers or inspect a certificate chain. NetScope keeps that work behind its own hardened API endpoint, so the page stays a pure client. Point it at any NetScope API instance in Settings to unlock this view.')}
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <button type="button" className="btn btn-primary" onClick={onOpenSettings}>
-                  <ServerCog size={12} /> {t('Configure API')}
-                </button>
-                <a
-                  href="#/dns"
-                  className="btn btn-ghost"
-                >
-                  <Radar size={12} /> {t('Use local DNS')}
-                </a>
-              </div>
-
-              <div className="mt-6 space-y-2">
-                {[
-                  ['GET', '/api/health', t('service heartbeat')],
-                  ['GET', '/api/inspect?url=', t('headers, redirects, TLS, meta')],
-                  ['GET', '/api/smtp?host=&port=', t('SMTP banner and STARTTLS')],
-                  ['GET', '/api/port?host=&port=', t('single TCP reachability')],
-                ].map(([method, path, note]) => (
-                  <div key={path} className="flex flex-wrap items-baseline gap-2 border-b border-line pb-2 font-mono text-[10.5px]">
-                    <span className="text-acid">{method}</span>
-                    <span className="text-ink">{path}</span>
-                    <span className="ml-auto text-dim">{note}</span>
-                  </div>
-                ))}
-              </div>
+          <div className="p-5">
+            <h3 className="text-[17px] leading-tight text-ink">{t('The inspector API is not responding right now.')}</h3>
+            <p className="mt-2 max-w-2xl text-[12.5px] leading-relaxed text-muted">
+              {t('Headers, redirects, TLS and metadata are read by this site\'s own API, because browsers cannot see cross-origin response headers or certificate chains. Retry in a moment; if you run your own NetScope instance, point Settings at it instead.')}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={retrying}
+                onClick={async () => {
+                  setRetrying(true);
+                  const online = await onRetry();
+                  setRetrying(false);
+                  toast(t(online ? 'Inspector API is back online' : 'Still unreachable'), online ? 'good' : 'warn');
+                }}
+              >
+                <RefreshCw size={12} className={retrying ? 'animate-spin' : undefined} /> {t(retrying ? 'Checking' : 'Retry')}
+              </button>
+              <button type="button" className="btn btn-ghost" onClick={onOpenSettings}>
+                <ServerCog size={12} /> {t('Configure API')}
+              </button>
             </div>
-
-            <div className="border border-line bg-inset p-4">
-              <p className="label mb-3">{t('run the backend')}</p>
-              <pre className="whitespace-pre-wrap font-mono text-[10.5px] leading-relaxed text-muted">{`python3 -m venv .venv
-source .venv/bin/activate
-pip install -r pyapp/requirements.txt
-flask --app pyapp.app run -p 8080`}</pre>
-              <div className="mt-4 flex items-center gap-2 border-t border-line pt-3">
-                <ShieldCheck size={12} className="text-acid" />
-                <span className="text-[10.5px] text-dim">{t('Public hosts only · private ranges blocked')}</span>
-              </div>
+            <div className="mt-4 flex items-center gap-2">
+              <ShieldCheck size={12} className="text-acid" />
+              <span className="text-[10.5px] text-dim">{t('Public hosts only · private ranges blocked')}</span>
             </div>
           </div>
         </Panel>
@@ -140,7 +140,7 @@ flask --app pyapp.app run -p 8080`}</pre>
       {!apiOnline && (
         <div className="grid gap-3 sm:grid-cols-3">
           {[
-            { href: '#/dns', title: t('DNS resolver'), body: t('Nine record types over DoH, with dig transcripts.'), icon: Network },
+            { href: '#/dns', title: t('DNS resolver'), body: t('Eleven record types over DoH, with dig transcripts.'), icon: Network },
             { href: '#/email', title: t('Email auth'), body: t('SPF, DKIM, DMARC, MTA-STS and BIMI scoring.'), icon: Mail },
             { href: '#/tools', title: t('Subnet math'), body: t('CIDR, conversions, URL anatomy and probes.'), icon: Calculator },
           ].map((card) => {

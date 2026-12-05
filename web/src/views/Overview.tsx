@@ -19,6 +19,7 @@ import { addHistory, clearHistory, getHistory } from '../lib/store';
 import { cn, copyText, downloadFile, fmtNumber, localClock, timeAgo } from '../lib/format';
 import type { HistoryEntry, MyIP } from '../lib/types';
 import type { ViewId } from '../lib/views';
+import { goTo } from '../lib/route';
 import { useT } from '../lib/i18n';
 
 const qualityFor = (ms: number | null) => {
@@ -94,7 +95,7 @@ export function Overview({ onNavigate }: { onNavigate: (id: ViewId) => void }) {
         setData(info.value);
         addHistory({
           target: info.value.primary,
-          kind: info.value.type === 'IPv6' ? 'ip' : 'ip',
+          kind: 'ip',
           ip: info.value.primary,
           country: info.value.country,
           countryCode: info.value.countryCode,
@@ -134,7 +135,7 @@ export function Overview({ onNavigate }: { onNavigate: (id: ViewId) => void }) {
 
   async function refresh() {
     setProbing(true);
-    const [info, latency] = await Promise.allSettled([myIP(), probeOrigin()]);
+    const [info, latency] = await Promise.allSettled([myIP(true), probeOrigin()]);
     if (info.status === 'fulfilled') {
       setData(info.value);
       setError(null);
@@ -378,10 +379,7 @@ export function Overview({ onNavigate }: { onNavigate: (id: ViewId) => void }) {
                 <li key={`${entry.target}-${entry.at}`}>
                   <button
                     type="button"
-                    onClick={() => {
-                      window.dispatchEvent(new CustomEvent('netscope:lookup', { detail: entry.target }));
-                      onNavigate('lookup');
-                    }}
+                    onClick={() => goTo('lookup', { q: entry.target })}
                     className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-white/[0.02]"
                   >
                     <span className="w-7 shrink-0 border border-line py-0.5 text-center font-mono text-[9px] text-dim">

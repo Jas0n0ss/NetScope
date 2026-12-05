@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { setRouteParams, useRouteParams } from '../lib/route';
 import { Download, Mail, Play, ServerCog, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { Badge, Busy, CopyButton, ErrorState, Gauge, Panel, SectionTitle, Terminal } from '../components/ui';
 import { toast } from '../components/toast';
@@ -46,28 +47,23 @@ export function Email() {
   const [smtpError, setSmtpError] = useState<string | null>(null);
   const [smtpLoading, setSmtpLoading] = useState(false);
 
-  useEffect(() => {
-    const params = new URLSearchParams((window.location.hash.split('?')[1] || '').replace(/^\?/, ''));
+  useRouteParams('email', (params) => {
     const preset = params.get('domain');
-    if (preset) {
-      setDomain(preset);
-      setSelector(params.get('selector') || 'default');
-      void auditEmail(preset, params.get('selector') || 'default')
-        .then((result) => {
-          setReport(result);
-          setSmtpHost(result.mx[0] || `mail.${result.domain}`);
-        })
-        .catch((reason: Error) => setError(reason.message));
-    }
-  }, []);
+    if (!preset) return;
+    const presetSelector = params.get('selector') || 'default';
+    setDomain(preset);
+    setSelector(presetSelector);
+    void run(preset, presetSelector);
+  });
 
-  async function run() {
-    if (!domain.trim()) return;
+  async function run(target = domain, dkimSelector = selector) {
+    if (!target.trim()) return;
     setLoading(true);
     setError(null);
     try {
-      const result = await auditEmail(domain, selector);
+      const result = await auditEmail(target, dkimSelector);
       setReport(result);
+      setRouteParams('email', { domain: result.domain, selector: dkimSelector === 'default' ? null : dkimSelector });
       if (!smtpHost) setSmtpHost(result.mx[0] || `mail.${result.domain}`);
     } catch (reason) {
       setError((reason as Error).message);
@@ -322,7 +318,7 @@ export function Email() {
               className="chip mt-1"
               onClick={() => {
                 setDomain('cloudflare.com');
-                void run();
+                void run('cloudflare.com');
               }}
             >
               {t('try cloudflare.com')}

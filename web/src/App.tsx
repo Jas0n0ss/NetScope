@@ -9,6 +9,7 @@ import { healthCheck, myAddresses } from './lib/net';
 import { clearDnsHistory, clearHistory } from './lib/store';
 import { copyText } from './lib/format';
 import { VIEWS, viewById, type ViewId } from './lib/views';
+import { goTo, parseHash } from './lib/route';
 import { useT } from './lib/i18n';
 import { Overview } from './views/Overview';
 import { Lookup } from './views/Lookup';
@@ -18,10 +19,7 @@ import { Website } from './views/Website';
 import { Tools } from './views/Tools';
 import { Browser } from './views/Browser';
 
-const readHash = (): ViewId => {
-  const raw = window.location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
-  return (VIEWS.find((view) => view.id === raw)?.id ?? 'overview') as ViewId;
-};
+const readHash = (): ViewId => parseHash().view;
 
 export function App() {
   const t = useT();
@@ -31,11 +29,24 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [ip, setIp] = useState<string | null>(null);
   const [apiOnline, setApiOnline] = useState(false);
+  // Views stay mounted after their first visit so switching away keeps their results.
+  const [visited, setVisited] = useState<Set<ViewId>>(() => new Set([readHash()]));
 
   const navigate = useCallback((id: ViewId) => {
-    if (window.location.hash !== `#/${id}`) window.history.replaceState(null, '', `#/${id}`);
+    if (parseHash().view !== id) goTo(id);
     setView(id);
     setMenuOpen(false);
+  }, []);
+
+  useEffect(() => {
+    setVisited((previous) => (previous.has(view) ? previous : new Set(previous).add(view)));
+    window.scrollTo({ top: 0 });
+  }, [view]);
+
+  const recheckApi = useCallback(async () => {
+    const health = await healthCheck(true);
+    setApiOnline(health.online);
+    return health.online;
   }, []);
 
   useEffect(() => {
@@ -48,7 +59,7 @@ export function App() {
     myAddresses()
       .then((addresses) => setIp(addresses.ipv4 || addresses.ipv6))
       .catch(() => setIp(null));
-    healthCheck(true).then((health) => setApiOnline(health.online));
+    void recheckApi();
   }, []);
 
   useEffect(() => {
@@ -76,7 +87,7 @@ export function App() {
 
   useEffect(() => {
     document.title = `NetScope — ${t(viewById(view).title)}`;
-  }, [view]);
+  }, [view, t]);
 
   const meta = viewById(view);
 
@@ -96,10 +107,7 @@ export function App() {
         id: 'dns-quick',
         label: t('Resolve cloudflare.com A'),
         hint: t('DNS · DoH'),
-        run: () => {
-          navigate('dns');
-          window.dispatchEvent(new CustomEvent('netscope:dns-quick', { detail: { name: 'cloudflare.com', type: 'A' } }));
-        },
+        run: () => goTo('dns', { name: 'cloudflare.com', type: 'A' }),
       },
       {
         id: 'clear',
@@ -120,7 +128,7 @@ export function App() {
     lookup: <Lookup />,
     dns: <Dns />,
     email: <Email />,
-    website: <Website apiOnline={apiOnline} onOpenSettings={() => setSettingsOpen(true)} />,
+    website: <Website apiOnline={apiOnline} onOpenSettings={() => setSettingsOpen(true)} onRetry={recheckApi} />,
     tools: <Tools apiOnline={apiOnline} />,
     browser: <Browser />,
   };
@@ -145,8 +153,12 @@ export function App() {
         onOpenSettings={() => setSettingsOpen(true)}
       />
 
-      <main key={view} className="mx-auto w-full max-w-[1340px] px-4 pb-16 pt-6 sm:px-6">
-        {views[view]}
+      <main id="main" className="mx-auto w-full max-w-[1340px] px-4 pb-16 pt-6 sm:px-6">
+        {VIEWS.filter((entry) => visited.has(entry.id)).map((entry) => (
+          <section key={entry.id} hidden={entry.id !== view} aria-label={t(entry.title)}>
+            {views[entry.id]}
+          </section>
+        ))}
       </main>
 
       <StatusBar apiOnline={apiOnline} />

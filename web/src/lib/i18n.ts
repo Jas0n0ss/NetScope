@@ -416,8 +416,8 @@ const ZH: Record<string, string> = {
   'Transcript saved': '转录已保存',
   'Download transcript': '下载转录',
   'resolver idle': '解析器待命',
-  'Nine record types are available over Cloudflare or Google DoH. The dig transcript is reconstructed locally — no shell, no server.':
-    '支持 9 种记录类型，经 Cloudflare 或 Google DoH 查询。dig 转录在本地重建 —— 无需 shell，不经过服务器。',
+  'Eleven record types are available over Cloudflare or Google DoH. The dig transcript is reconstructed locally — no shell, no server.':
+    '支持 11 种记录类型，经 Cloudflare 或 Google DoH 查询。dig 转录在本地重建 —— 无需 shell，不经过服务器。',
   try: '试试',
   recent: '最近',
   // ---- email ----
@@ -497,7 +497,7 @@ const ZH: Record<string, string> = {
   'single TCP reachability': '单端口 TCP 可达性',
   'run the backend': '启动后端',
   'Public hosts only · private ranges blocked': '仅公网主机 · 私有网段被拦截',
-  'Nine record types over DoH, with dig transcripts.': '经 DoH 查询 9 种记录，附 dig 转录。',
+  'Eleven record types over DoH, with dig transcripts.': '经 DoH 查询 11 种记录，附 dig 转录。',
   'SPF, DKIM, DMARC, MTA-STS and BIMI scoring.': 'SPF、DKIM、DMARC、MTA-STS 与 BIMI 评分。',
   'Subnet math': '子网计算',
   'CIDR, conversions, URL anatomy and probes.': 'CIDR、进制转换、URL 解剖与探测。',
@@ -713,4 +713,11 @@ const ZH: Record<string, string> = {
   '{n}m ago': '{n} 分钟前',
   '{n}h ago': '{n} 小时前',
   '{n}d ago': '{n} 天前',
+  'inspector api unreachable': '检测 API 无法连接',
+  'The inspector API is not responding right now.': '检测 API 暂时没有响应。',
+  "Headers, redirects, TLS and metadata are read by this site's own API, because browsers cannot see cross-origin response headers or certificate chains. Retry in a moment; if you run your own NetScope instance, point Settings at it instead.":
+    '浏览器无法读取跨域响应头和证书链，因此响应头、重定向、TLS 与元数据由本站自带的 API 获取。请稍后重试；如果你自建了 NetScope 实例，也可以在设置中指向它。',
+  'Inspector API is back online': '检测 API 已恢复',
+  'Still unreachable': '仍然无法连接',
 };
+

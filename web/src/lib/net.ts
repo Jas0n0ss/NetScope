@@ -5,6 +5,7 @@
 
 import type { DnsAnswer, DnsResult, IPInfo, MyIP, RdapResult } from './types';
 import { isIPv4, isIPv6, isIP, reverseDnsName } from './tools';
+import { getApiBase } from './store';
 
 export class ApiError extends Error {
   code: string;
@@ -222,7 +223,21 @@ async function ipify(url: string): Promise<string | null> {
   }
 }
 
-export async function myAddresses(): Promise<{ ipv4: string | null; ipv6: string | null }> {
+let addressesInFlight: { ts: number; promise: Promise<{ ipv4: string | null; ipv6: string | null }> } | null = null;
+const ADDRESS_TTL = 60 * 1000;
+
+/** Public addresses, shared between callers for a minute so the shell and Overview do not double-fetch. */
+export function myAddresses(force = false): Promise<{ ipv4: string | null; ipv6: string | null }> {
+  if (!force && addressesInFlight && Date.now() - addressesInFlight.ts < ADDRESS_TTL) return addressesInFlight.promise;
+  const promise = fetchAddresses();
+  addressesInFlight = { ts: Date.now(), promise };
+  promise.catch(() => {
+    if (addressesInFlight?.promise === promise) addressesInFlight = null;
+  });
+  return promise;
+}
+
+async function fetchAddresses(): Promise<{ ipv4: string | null; ipv6: string | null }> {
   const [v4, v64] = await Promise.all([ipify('https://api.ipify.org?format=json'), ipify('https://api64.ipify.org?format=json')]);
   const ipv4Value = v4 && isIPv4(v4) ? v4 : null;
   const ipv6Value = v64 && isIPv6(v64) ? v64 : null;
@@ -258,8 +273,11 @@ export async function lookupIP(rawTarget: string): Promise<IPInfo> {
   let resolvedRecord: string | null = null;
 
   if (!isIp) {
-    const answer = await dohQuery(value, 'A', 'cloudflare').catch(() => dohQuery(value, 'AAAA', 'cloudflare'));
-    const record = answer.answers?.find((entry) => entry.typeName === 'A' || entry.typeName === 'AAAA');
+    const pick = (result: DnsResult | null) =>
+      result?.answers?.find((entry) => entry.typeName === 'A' || entry.typeName === 'AAAA');
+    // Fall back to AAAA both when the A query fails and when it succeeds with no address (IPv6-only hosts).
+    let record = pick(await dohQuery(value, 'A', 'cloudflare').catch(() => null));
+    if (!record) record = pick(await dohQuery(value, 'AAAA', 'cloudflare').catch(() => null));
     if (!record) throw new ApiError(`No A or AAAA record found for ${value}.`, 'no_dns_record');
     target = record.data;
     resolvedFrom = value;
@@ -277,8 +295,8 @@ export async function lookupIP(rawTarget: string): Promise<IPInfo> {
   return result;
 }
 
-export async function myIP(): Promise<MyIP> {
-  const addresses = await myAddresses();
+export async function myIP(force = false): Promise<MyIP> {
+  const addresses = await myAddresses(force);
   const primary = addresses.ipv4 || addresses.ipv6;
   if (!primary) {
     throw new ApiError('Could not determine your public IP. A privacy extension or firewall may be blocking the lookup.', 'no_ip');
@@ -454,13 +472,8 @@ export async function rdapLookup(kind: 'domain' | 'ip', rawValue: string): Promi
 
 export type ApiHealth = { online: boolean; base: string; error: string | null; data?: any };
 
-export function getApiBase(): string {
-  try {
-    return String(localStorage.getItem('netscope.apiBase') || '').trim().replace(/\/$/, '');
-  } catch {
-    return '';
-  }
-}
+// The Settings dialog writes the base through lib/store; read it from the same key.
+export { getApiBase };
 
 export function apiUrl(path: string): string {
   return `${getApiBase()}${path}`;

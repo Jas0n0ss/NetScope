@@ -139,7 +139,7 @@ export function Sidebar({
             {t('Settings')}
           </button>
           <div className="mt-2 flex items-center justify-between px-2.5 font-mono text-[9px] uppercase tracking-[0.1em] text-dim/70">
-            <span>v2.0.0</span>
+            <span>v{__APP_VERSION__}</span>
             <span>{t('local-first')}</span>
           </div>
         </div>

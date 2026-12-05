@@ -46,9 +46,19 @@ export function initPwa(): void {
   });
 
   if (!('serviceWorker' in navigator) || import.meta.env.DEV) return;
+  const loadedAt = Date.now();
+  let pending = false;
   const updateSW = registerSW({
     immediate: true,
     onNeedRefresh() {
+      // A new deploy is waiting. Apply it straight away when nobody can be
+      // interrupted (just opened, or the tab is in the background); otherwise
+      // offer a reload and apply it the next time the tab is hidden.
+      if (Date.now() - loadedAt < 20000 || document.visibilityState === 'hidden') {
+        void updateSW(true);
+        return;
+      }
+      pending = true;
       toast(translate('A new version of NetScope is available.'), 'info', {
         sticky: true,
         action: { label: translate('Reload'), run: () => void updateSW(true) },
@@ -58,8 +68,13 @@ export function initPwa(): void {
       toast(translate('NetScope is ready to work offline.'), 'good');
     },
     onRegisteredSW(_url, registration) {
-      // Look for a new deploy every hour while the app stays open.
-      if (registration) window.setInterval(() => void registration.update(), 60 * 60 * 1000);
+      if (!registration) return;
+      // Check for a new deploy every 15 minutes and whenever the tab comes back.
+      window.setInterval(() => void registration.update(), 15 * 60 * 1000);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') void registration.update();
+        else if (pending) void updateSW(true);
+      });
     },
   });
 }

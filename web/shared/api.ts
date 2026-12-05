@@ -147,32 +147,6 @@ export interface HttpDebugResponse {
   body_binary: boolean;
 }
 
-export type ProbeKind = 'ping' | 'http' | 'tcp' | 'dns';
-
-export interface ProbeNode {
-  id: string;
-  country_code: string;
-  country: string;
-  city: string;
-  ip: string;
-  asn: string;
-}
-
-export interface ProbeStartResponse {
-  ok: true;
-  kind: ProbeKind;
-  host: string;
-  id: string;
-  nodes: ProbeNode[];
-}
-
-/** Raw per-node results as check-host.net returns them; `null` means still running. */
-export interface ProbeResultResponse {
-  ok: true;
-  id: string;
-  results: Record<string, unknown>;
-}
-
 export interface MacVendorResponse {
   ok: true;
   oui: string;

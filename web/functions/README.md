@@ -27,7 +27,6 @@ web/functions/
 | GET | `/api/smtp?host=&port=587&mode=auto` | banner, EHLO, STARTTLS |
 | GET | `/api/http?url=&method=&ua=&h=&follow=` | HTTP debugger, one request per hop |
 | GET | `/api/ct?domain=` | currently valid certificates from crt.sh |
-| GET | `/api/probe?type=&host=` · `/api/probe/result?id=` | check-host.net relay (ping, http, tcp, dns) |
 | GET | `/api/mac?mac=` | OUI vendor via api.macvendors.com, cached a week |
 | GET/POST | `/api/speed/down?bytes=` · `/api/speed/up` | speed test (≤ 50 MB down, ≤ 30 MB up) |
 

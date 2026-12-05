@@ -6,10 +6,6 @@
 import type {
   HttpDebugResponse,
   MacVendorResponse,
-  ProbeKind,
-  ProbeNode,
-  ProbeResultResponse,
-  ProbeStartResponse,
   TlsResult,
   CtLogResponse,
 } from '../../shared/api';
@@ -47,61 +43,126 @@ export async function macVendor(mac: string): Promise<MacVendorResponse> {
   return requireOk(await fetchJSON(apiUrl(`/api/mac?mac=${encodeURIComponent(mac)}`), { timeout: 9000 }));
 }
 
-export async function startProbe(kind: ProbeKind, host: string): Promise<ProbeStartResponse> {
-  return requireOk(await fetchJSON(apiUrl(`/api/probe?type=${kind}&host=${encodeURIComponent(host)}`), { timeout: 20000 }));
+/* ---------------------- global probes (Globalping) ---------------------- */
+
+export type ProbeKind = 'ping' | 'http' | 'tcp' | 'dns';
+export type ProbeNode = { id: string; country_code: string; city: string; asn: string; network: string };
+export type ProbeJob = { id: string; kind: ProbeKind; target: string; probes: number };
+export type ProbeRow = { node: ProbeNode; state: 'pending' | 'ok' | 'fail'; ms: number | null; summary: string; detail: string };
+
+const GLOBALPING = 'https://api.globalping.io/v1/measurements';
+
+// A spread of vantage points: Globalping fills each location with up to `limit` probes.
+const LOCATIONS = [
+  { country: 'CN', limit: 4 },
+  { continent: 'AS', limit: 10 },
+  { continent: 'EU', limit: 10 },
+  { continent: 'NA', limit: 9 },
+  { continent: 'SA', limit: 3 },
+  { continent: 'OC', limit: 2 },
+  { continent: 'AF', limit: 2 },
+];
+
+/** Build a Globalping measurement request for one of the four check types. */
+export function probeRequest(kind: ProbeKind, raw: string): Record<string, unknown> {
+  const value = raw.trim();
+  if (!value) throw new ApiError('Enter a host.', 'invalid_input');
+  if (kind === 'http') {
+    const url = new URL(/^[a-z]+:\/\//i.test(value) ? value : `https://${value}`);
+    return {
+      type: 'http',
+      target: url.hostname.replace(/^\[|\]$/g, ''),
+      locations: LOCATIONS,
+      measurementOptions: {
+        protocol: url.protocol === 'http:' ? 'HTTP' : 'HTTPS',
+        ...(url.port ? { port: Number(url.port) } : {}),
+        request: { method: 'HEAD', path: url.pathname || '/', ...(url.search ? { query: url.search.slice(1) } : {}) },
+      },
+    };
+  }
+  const host = value.replace(/^[a-z]+:\/\//i, '').replace(/[/?#].*$/, '');
+  if (kind === 'tcp') {
+    const match = /^(\[[^\]]+\]|[^:]+):(\d{1,5})$/.exec(host);
+    if (!match || Number(match[2]) < 1 || Number(match[2]) > 65535) throw new ApiError('Use host:port for a TCP check, e.g. example.com:443.', 'invalid_input');
+    return { type: 'ping', target: match[1].replace(/^\[|\]$/g, ''), locations: LOCATIONS, measurementOptions: { protocol: 'TCP', port: Number(match[2]), packets: 3 } };
+  }
+  if (kind === 'dns') return { type: 'dns', target: host.replace(/\.$/, ''), locations: LOCATIONS, measurementOptions: { query: { type: 'A' } } };
+  return { type: 'ping', target: host, locations: LOCATIONS, measurementOptions: { packets: 3 } };
 }
 
-export async function probeResult(id: string): Promise<ProbeResultResponse> {
-  return requireOk(await fetchJSON(apiUrl(`/api/probe/result?id=${encodeURIComponent(id)}`), { timeout: 15000 }));
+async function globalping(url: string, init?: RequestInit): Promise<any> {
+  let response: Response;
+  try {
+    response = await fetch(url, { ...init, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
+  } catch {
+    throw new ApiError('The probe network could not be reached.', 'network');
+  }
+  const body = await response.json().catch(() => null);
+  if (response.status === 429) throw new ApiError('Hourly probe limit reached for your IP address. Try again later.', 'rate_limited');
+  if (!response.ok) throw new ApiError(String(body?.error?.message || `The probe network answered HTTP ${response.status}.`), body?.error?.type || 'http');
+  return body;
 }
 
-/* --------------------------- probe summaries --------------------------- */
+export async function startProbe(kind: ProbeKind, host: string): Promise<ProbeJob> {
+  const request = probeRequest(kind, host);
+  const body = await globalping(GLOBALPING, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...request, inProgressUpdates: true }) });
+  return { id: String(body.id), kind, target: String(request.target), probes: Number(body.probesCount) || 0 };
+}
 
-export type ProbeRow = {
-  node: ProbeNode;
-  state: 'pending' | 'ok' | 'fail';
-  ms: number | null;
-  summary: string;
-  detail: string;
-};
+export async function probeResult(id: string): Promise<{ finished: boolean; results: any[] }> {
+  const body = await globalping(`${GLOBALPING}/${encodeURIComponent(id)}`);
+  return { finished: body.status !== 'in-progress', results: Array.isArray(body.results) ? body.results : [] };
+}
 
-const ms = (seconds: unknown) => (typeof seconds === 'number' ? Math.round(seconds * 1000) : null);
-
-/** Turn check-host's raw per-node result into one row per node. */
-export function summarizeProbe(kind: ProbeKind, nodes: ProbeNode[], results: Record<string, unknown>): ProbeRow[] {
-  return nodes.map((node) => {
-    const raw = results[node.id];
-    if (raw === null || raw === undefined) return { node, state: 'pending', ms: null, summary: '', detail: '' };
-    const list = raw as any[];
-    if (kind === 'ping') {
-      const attempts: any[] = Array.isArray(list?.[0]) ? list[0] : [];
-      if (attempts.length === 0 || attempts[0] === null) return { node, state: 'fail', ms: null, summary: 'Could not resolve', detail: '' };
-      const ok = attempts.filter((attempt) => Array.isArray(attempt) && attempt[0] === 'OK').map((attempt) => ms(attempt[1]) ?? 0);
-      const ip = attempts.find((attempt) => Array.isArray(attempt) && attempt[2])?.[2] ?? '';
-      if (ok.length === 0) return { node, state: 'fail', ms: null, summary: 'Timeout', detail: ip };
-      const avg = Math.round(ok.reduce((sum, value) => sum + value, 0) / ok.length);
-      return { node, state: 'ok', ms: avg, summary: `${ok.length}/${attempts.length} replies`, detail: ip };
+/** One row per probe from a Globalping measurement result list. */
+export function summarizeProbe(kind: ProbeKind, results: any[]): ProbeRow[] {
+  return results.map((item, index) => {
+    const probe = item?.probe ?? {};
+    const node: ProbeNode = {
+      id: String(index),
+      country_code: String(probe.country ?? '').toLowerCase(),
+      city: String(probe.city ?? ''),
+      asn: probe.asn ? `AS${probe.asn}` : '',
+      network: String(probe.network ?? ''),
+    };
+    const result = item?.result ?? {};
+    if (result.status === 'in-progress') return { node, state: 'pending', ms: null, summary: '', detail: '' };
+    if (result.status !== 'finished') {
+      const line = String(result.rawOutput ?? '').trim().split('\n').pop() || 'Failed';
+      return { node, state: 'fail', ms: null, summary: line.slice(0, 120), detail: '' };
     }
-    if (kind === 'http') {
-      const entry: any[] = Array.isArray(list?.[0]) ? list[0] : [];
-      const success = entry[0] === 1;
+    if (kind === 'ping' || kind === 'tcp') {
+      const stats = result.stats ?? {};
+      if (stats.avg === null || stats.avg === undefined || stats.rcv === 0) {
+        return { node, state: 'fail', ms: null, summary: kind === 'tcp' ? 'Connection failed' : 'Timeout', detail: result.resolvedAddress ?? '' };
+      }
       return {
         node,
-        state: success ? 'ok' : 'fail',
-        ms: ms(entry[1]),
-        summary: [entry[3], entry[2]].filter(Boolean).join(' ') || 'Failed',
-        detail: entry[4] ?? '',
+        state: 'ok',
+        ms: Math.round(stats.avg),
+        summary: kind === 'tcp' ? `Connected · ${stats.rcv}/${stats.total}` : `${stats.rcv}/${stats.total} replies${stats.loss ? ` · ${stats.loss}% loss` : ''}`,
+        detail: result.resolvedAddress ?? '',
       };
     }
-    if (kind === 'tcp') {
-      const entry = list?.[0] ?? {};
-      if (entry.error) return { node, state: 'fail', ms: null, summary: String(entry.error), detail: '' };
-      return { node, state: 'ok', ms: ms(entry.time), summary: 'Connected', detail: entry.address ?? '' };
+    if (kind === 'http') {
+      const ok = typeof result.statusCode === 'number' && result.statusCode < 400;
+      return {
+        node,
+        state: ok ? 'ok' : 'fail',
+        ms: typeof result.timings?.total === 'number' ? result.timings.total : null,
+        summary: [result.statusCode, result.statusCodeName].filter(Boolean).join(' ') || 'Failed',
+        detail: result.resolvedAddress ?? '',
+      };
     }
-    const entry = list?.[0] ?? {};
-    const addresses = [...(entry.A ?? []), ...(entry.AAAA ?? [])];
-    if (addresses.length === 0) return { node, state: 'fail', ms: null, summary: 'No answer', detail: '' };
-    return { node, state: 'ok', ms: null, summary: addresses.join(', '), detail: entry.TTL != null ? `TTL ${entry.TTL}` : '' };
+    const answers: any[] = (result.answers ?? []).filter((answer: any) => answer.type === 'A' || answer.type === 'AAAA');
+    if (answers.length === 0) return { node, state: 'fail', ms: null, summary: result.statusCodeName && result.statusCodeName !== 'NOERROR' ? result.statusCodeName : 'No answer', detail: '' };
+    return {
+      node,
+      state: 'ok',
+      ms: typeof result.timings?.total === 'number' ? Math.round(result.timings.total) : null,
+      summary: answers.map((answer) => answer.value).join(', '),
+      detail: `TTL ${Math.min(...answers.map((answer) => Number(answer.ttl) || 0))}`,
+    };
   });
 }
 

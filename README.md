@@ -26,7 +26,7 @@
 - **Website**: headers, redirect chain, metadata, TLS certificate and a security-header grade.
 - **Domain health report**: DNS, registry, email and website in one weighted score with prioritized findings; share by link, copy as Markdown, download JSON or print to PDF.
 - **Tools** (20): subnet calculator, CIDR merge with firewall export (iptables, nftables, nginx, Apache, Cisco, AWS, Cloudflare), IP converter, IPv6 helpers (ip6.arpa, prefix split, ULA, embedded IPv4), MAC vendor and EUI-64, Base64/URL/hex/HTML encoders, JWT decoder with HMAC verification, Unix timestamps, MD5/SHA/HMAC hashes, URL anatomy, User-Agent parser with bot detection, SPF/DMARC builders, WHOIS/RDAP with expiry, SSL certificate plus Certificate Transparency log, HTTP request debugger, ASN/BGP/RPKI, DNSBL blocklists, TCP port check, latency probe, WebRTC check.
-- **Speed**: speed test against the nearest Cloudflare edge, browser latency to every region of AWS, Azure, Google Cloud, Alibaba Cloud and Tencent Cloud, ping/HTTP/TCP/DNS-propagation checks from ~40 locations, VPN/WebRTC leak test.
+- **Speed**: speed test against the nearest Cloudflare edge, browser latency to every region of AWS, Azure, Google Cloud, Alibaba Cloud and Tencent Cloud, ping/HTTP/TCP/DNS-propagation checks from ~40 Globalping probes (called from the browser), VPN/WebRTC leak test.
 - **Browser**: what any site can read about this device.
 - **Installable PWA** that opens offline; shareable deep links for every view; keyboard shortcuts `1`–`9` and `⌘K`.
 - No cookies, no analytics, no third-party fonts. WCAG AA contrast, keyboard and screen-reader support.
@@ -47,7 +47,6 @@ All responses are JSON; errors are `{ "ok": false, "error": { "code", "message",
 | `GET` | `/api/port?host=example.com&port=443` | Single TCP port reachability |
 | `GET` | `/api/http?url=…&method=GET&ua=chrome&h=Name:%20value&follow=1` | HTTP debugger: every hop's status, headers and TTFB, body preview (Workers only) |
 | `GET` | `/api/ct?domain=example.com` | Valid certificates in Certificate Transparency logs (Workers only) |
-| `GET` | `/api/probe?type=ping\|http\|tcp\|dns&host=…` · `/api/probe/result?id=` | Multi-location checks via check-host.net (Workers only) |
 | `GET` | `/api/mac?mac=00:1A:2B:3C:4D:5E` | MAC vendor from the IEEE OUI registry (Workers only) |
 | `GET` · `POST` | `/api/speed/down?bytes=N` · `/api/speed/up` | Speed-test download and upload (Workers only) |
 

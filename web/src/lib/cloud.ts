@@ -12,7 +12,7 @@ export type CloudRegion = { cloud: CloudId; id: string; name: string; location: 
 export const CLOUDS: { id: CloudId; name: string; note?: string }[] = [
   { id: 'aws', name: 'AWS' },
   { id: 'azure', name: 'Azure' },
-  { id: 'gcp', name: 'Google Cloud', note: 'Google terminates connections at its nearest edge, so GCP figures can read lower than the true distance to the region.' },
+  { id: 'gcp', name: 'Google Cloud' },
   { id: 'aliyun', name: 'Alibaba Cloud' },
   { id: 'tencent', name: 'Tencent Cloud' },
 ];

@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import type { ProbeKind, ProbeStartResponse } from '../../shared/api';
 import { Badge, Busy, ErrorState, Panel, SectionTitle } from '../components/ui';
 import { CLOUDS, REGIONS, latencyTone, measureRegions, type CloudId, type LatencySample } from '../lib/cloud';
-import { probeResult, propagationGroups, startProbe, summarizeProbe, type ProbeRow } from '../lib/intel';
+import { probeResult, propagationGroups, startProbe, summarizeProbe, type ProbeJob, type ProbeKind, type ProbeRow } from '../lib/intel';
 import { myAddresses } from '../lib/net';
 import { runSpeedTest, type SpeedProgress } from '../lib/speedtest';
 import { cn } from '../lib/format';
@@ -216,8 +215,7 @@ function CloudLatency() {
         </table>
       </div>
       <p className="mt-2 text-[11px] text-muted">
-        {t('Measured from this browser: one warm-up request per region, then the fastest of three HTTPS round trips. Numbers include one HTTP exchange, so they read a little higher than ICMP ping.')}{' '}
-        {selected.has('gcp') && t(CLOUDS.find((cloud) => cloud.id === 'gcp')!.note!)}
+        {t('Measured from this browser: one warm-up request per region, then the fastest of three HTTPS round trips. Numbers include one HTTP exchange, so they read a little higher than ICMP ping.')}
       </p>
     </Panel>
   );
@@ -232,11 +230,11 @@ const PROBE_KINDS: { id: ProbeKind; label: string; placeholder: string }[] = [
   { id: 'dns', label: 'DNS propagation', placeholder: 'example.com' },
 ];
 
-function GlobalProbe({ apiOnline }: { apiOnline: boolean }) {
+function GlobalProbe() {
   const t = useT();
   const [kind, setKind] = useState<ProbeKind>('ping');
   const [host, setHost] = useState('github.com');
-  const [job, setJob] = useState<ProbeStartResponse | null>(null);
+  const [job, setJob] = useState<ProbeJob | null>(null);
   const [rows, setRows] = useState<ProbeRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
@@ -253,20 +251,18 @@ function GlobalProbe({ apiOnline }: { apiOnline: boolean }) {
     try {
       const started = await startProbe(kind, host.trim());
       setJob(started);
-      setRows(summarizeProbe(started.kind, started.nodes, {}));
       let polls = 0;
       const poll = async () => {
         polls += 1;
         try {
           const result = await probeResult(started.id);
-          const next = summarizeProbe(started.kind, started.nodes, result.results);
-          setRows(next);
-          if (next.some((row) => row.state === 'pending') && polls < 15) timer.current = window.setTimeout(poll, 2000);
+          setRows(summarizeProbe(started.kind, result.results));
+          if (!result.finished && polls < 60) timer.current = window.setTimeout(poll, 700);
         } catch (cause) {
           setError((cause as Error).message);
         }
       };
-      timer.current = window.setTimeout(poll, 1500);
+      timer.current = window.setTimeout(poll, 600);
     } catch (cause) {
       setJob(null);
       setError((cause as Error).message);
@@ -281,21 +277,16 @@ function GlobalProbe({ apiOnline }: { apiOnline: boolean }) {
 
   return (
     <Panel label="global probe" title="Reachability from around the world">
-      {!apiOnline && (
-        <div className="mb-3">
-          <ErrorState message={t('Inspector API required')} hint={t('Global checks are relayed through this site’s API.')} />
-        </div>
-      )}
       <form onSubmit={submit} className="space-y-2">
         <Segmented value={kind} options={PROBE_KINDS} onChange={(value) => (setKind(value), value === 'tcp' && !host.includes(':') && setHost(`${host}:443`))} />
         <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
           <input className="input text-[14px]" value={host} onChange={(event) => setHost(event.target.value)} placeholder={PROBE_KINDS.find((entry) => entry.id === kind)!.placeholder} spellCheck={false} />
-          <button type="submit" className="btn btn-primary" disabled={!apiOnline || starting || !host.trim()}>
+          <button type="submit" className="btn btn-primary" disabled={starting || !host.trim()}>
             {starting ? t('Starting') : t('Run from 40 locations')}
           </button>
         </div>
       </form>
-      <p className="mt-2 text-[11px] text-muted">{t('Vantage points are provided by check-host.net; results arrive over about 10 seconds.')}</p>
+      <p className="mt-2 text-[11px] text-muted">{t('Vantage points are provided by the Globalping network (about 40 probes per check, including mainland China); each IP address can run about 6 checks an hour.')}</p>
       {error && (
         <div className="mt-3">
           <ErrorState message={t(error)} />
@@ -324,7 +315,8 @@ function GlobalProbe({ apiOnline }: { apiOnline: boolean }) {
                   <tr key={row.node.id} className="border-t border-line align-top">
                     <td className="whitespace-nowrap px-3 py-1.5">
                       <span className="mr-1.5 font-mono text-[10px] uppercase text-dim">{row.node.country_code}</span>
-                      {row.node.city || row.node.country}
+                      {row.node.city}
+                      <span className="ml-1.5 text-[10px] text-dim">{row.node.network}</span>
                     </td>
                     <td className={cn('break-all px-2 py-1.5 font-mono text-[11px]', row.state === 'fail' && 'text-danger', row.state === 'pending' && 'text-dim')}>
                       {row.state === 'pending' ? '…' : t(row.summary)}
@@ -445,7 +437,7 @@ export function Speed({ apiOnline }: { apiOnline: boolean }) {
       <SectionTitle kicker="performance" title="Speed and reachability" right={<span className="font-mono text-[10px] uppercase tracking-[0.14em] text-dim">{t('{n} cloud regions', { n: REGIONS.length })}</span>} />
       <SpeedTest apiOnline={apiOnline} />
       <CloudLatency />
-      <GlobalProbe apiOnline={apiOnline} />
+      <GlobalProbe />
       <LeakTest />
     </div>
   );

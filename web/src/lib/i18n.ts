@@ -1186,6 +1186,12 @@ const ZH: Record<string, string> = {
   "São Paulo": "圣保罗",
   "Sao Paulo State": "圣保罗州",
   "Santiago": "圣地亚哥",
+  "Vantage points are provided by the Globalping network (about 40 probes per check, including mainland China); each IP address can run about 6 checks an hour.": "检测节点来自 Globalping 网络（每次约 40 个节点，包含中国大陆）；每个 IP 每小时约可运行 6 次检测。",
+  "Hourly probe limit reached for your IP address. Try again later.": "你的 IP 已达到每小时检测上限，请稍后再试。",
+  "The probe network could not be reached.": "无法连接探测网络。",
+  "Connection failed": "连接失败",
+  "Use host:port for a TCP check, e.g. example.com:443.": "TCP 检测请使用 host:port 格式，如 example.com:443。",
+  "Enter a host.": "请输入主机名。",
 };
 
 

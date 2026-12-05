@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseCustomHeaders } from './http';
 import { normalizeOui } from './mac';
-import { probeTarget } from './probe';
 import { downloadStream, parseBytes } from './speed';
 
 describe('http debugger', () => {
@@ -10,15 +9,6 @@ describe('http debugger', () => {
       'accept-language': 'zh-CN',
       'x-test': 'ok',
     });
-  });
-});
-
-describe('probe targets', () => {
-  it('validates TCP and DNS inputs without DNS lookups for literals', async () => {
-    expect(await probeTarget('tcp', '1.1.1.1:443')).toBe('1.1.1.1:443');
-    await expect(probeTarget('tcp', 'example.com')).rejects.toThrow(/host:port/);
-    await expect(probeTarget('ping', '10.0.0.1')).rejects.toThrow();
-    expect(await probeTarget('dns', 'https://example.com/path')).toBe('example.com');
   });
 });
 

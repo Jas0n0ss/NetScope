@@ -12,12 +12,10 @@ import { ctLog, tlsInfo } from './tls';
 import { resolvePublicHost } from './target';
 import { debugHttp } from './http';
 import { macVendor } from './mac';
-import { probeResult, startProbe } from './probe';
 import { consumeUpload, downloadStream, MAX_DOWNLOAD_BYTES, parseBytes } from './speed';
-import type { ProbeKind } from '../../../shared/api';
 
 export const APP_VERSION = '2.2.0';
-export const FEATURES = ['inspect', 'tls', 'dns', 'smtp', 'port', 'ip', 'http', 'probe', 'speed', 'mac', 'ct'];
+export const FEATURES = ['inspect', 'tls', 'dns', 'smtp', 'port', 'ip', 'http', 'speed', 'mac', 'ct'];
 
 function parsePort(raw: string | null, fallback: number): number {
   if (raw === null) return fallback;
@@ -133,18 +131,6 @@ async function route(request: Request, env: Env): Promise<Response> {
         request,
         env,
       );
-    }
-
-    case '/api/probe': {
-      await enforceGeneral(request, env, 'probe-general');
-      await enforceRate(request, 'probe', limits(env).port, env);
-      const kind = (query.get('type') ?? 'ping').trim().toLowerCase() as ProbeKind;
-      return jsonResponse(await startProbe(kind, query.get('host') ?? ''), 200, request, env);
-    }
-
-    case '/api/probe/result': {
-      await enforceGeneral(request, env, 'probe-result');
-      return jsonResponse(await probeResult((query.get('id') ?? '').trim()), 200, request, env);
     }
 
     case '/api/ct': {

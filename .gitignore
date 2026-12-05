@@ -31,3 +31,19 @@ docs/screenshots/*.tmp.png
 .wrangler-home/
 .npm-cache/
 web/.wrangler/
+
+# Local AI tool config
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+GEMINI.md
+.gemini/
+.cursor/
+.cursorrules
+.windsurf/
+.codex/
+.aider*
+.impeccable/
+.playwright-mcp/
+.playwright-cli/

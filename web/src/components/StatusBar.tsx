@@ -17,7 +17,7 @@ export function StatusBar({ apiOnline }: { apiOnline: boolean }) {
       </div>
       <div className="flex shrink-0 items-center gap-4">
         <span className="hidden sm:inline">{Intl.DateTimeFormat().resolvedOptions().timeZone}</span>
-        <span>v2.0.0</span>
+        <span>v{__APP_VERSION__}</span>
       </div>
     </footer>
   );

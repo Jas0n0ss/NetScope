@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { setRouteParams, useRouteParams } from '../lib/route';
 import { Download, Network, RefreshCw, Terminal as TerminalIcon } from 'lucide-react';
 import { Badge, Busy, CopyButton, ErrorState, Panel, SectionTitle, Terminal } from '../components/ui';
 import { toast } from '../components/toast';
@@ -34,31 +35,16 @@ export function Dns() {
     return () => window.removeEventListener('netscope:store', onStore);
   }, []);
 
-  useEffect(() => {
-    const onQuick = (event: Event) => {
-      const detail = (event as CustomEvent<{ name: string; type: string }>).detail;
-      if (detail?.name) {
-        setName(detail.name);
-        setType(detail.type || 'A');
-        void run(detail.name, detail.type || 'A');
-      }
-    };
-    window.addEventListener('netscope:dns-quick', onQuick);
-    return () => window.removeEventListener('netscope:dns-quick', onQuick);
-  }, []);
-
-  useEffect(() => {
-    const params = new URLSearchParams((window.location.hash.split('?')[1] || '').replace(/^\?/, ''));
+  useRouteParams('dns', (params) => {
     const presetName = params.get('name');
-    if (presetName) {
-      const presetType = params.get('type') || 'A';
-      const presetResolver = params.get('resolver') === 'google' ? 'google' : 'cloudflare';
-      setName(presetName);
-      setType(presetType);
-      setResolver(presetResolver);
-      void run(presetName, presetType, presetResolver);
-    }
-  }, []);
+    if (!presetName) return;
+    const presetType = (params.get('type') || 'A').toUpperCase();
+    const presetResolver = params.get('resolver') === 'google' ? 'google' : 'cloudflare';
+    setName(presetName);
+    setType(presetType);
+    setResolver(presetResolver);
+    void run(presetName, presetType, presetResolver);
+  });
 
   async function run(target = name, recordType = type, resolverId: 'cloudflare' | 'google' = resolver) {
     const value = target.trim();
@@ -68,6 +54,7 @@ export function Dns() {
     try {
       const answer = await dohQuery(value, recordType, resolverId);
       setResult(answer);
+      setRouteParams('dns', { name: value, type: recordType, resolver: resolverId === 'google' ? 'google' : null });
       addDnsHistory({ name: value, type: recordType, at: Date.now() });
       setHistory(getDnsHistory());
     } catch (reason) {
@@ -287,7 +274,7 @@ export function Dns() {
             <Network size={26} className="text-dim" />
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">{t('resolver idle')}</p>
             <p className="max-w-md text-[12px] leading-relaxed text-dim">
-              {t('Nine record types are available over Cloudflare or Google DoH. The dig transcript is reconstructed locally — no shell, no server.')}
+              {t('Eleven record types are available over Cloudflare or Google DoH. The dig transcript is reconstructed locally — no shell, no server.')}
             </p>
             <div className="mt-2 flex items-center gap-2 font-mono text-[10px] text-dim">
               <TerminalIcon size={11} />

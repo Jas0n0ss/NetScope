@@ -185,7 +185,7 @@ export function SettingsDialog({
         </div>
 
         <div className="flex items-center justify-between border-t border-line px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.14em] text-dim">
-          <span>netscope v2.0.0</span>
+          <span>netscope v{__APP_VERSION__}</span>
           <span>{t('local-first')}</span>
         </div>
       </div>

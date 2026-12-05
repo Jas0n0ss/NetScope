@@ -19,6 +19,7 @@ import { Email } from './views/Email';
 import { Website } from './views/Website';
 import { Tools } from './views/Tools';
 import { Browser } from './views/Browser';
+import { Report } from './views/Report';
 
 const readHash = (): ViewId => parseHash().view;
 
@@ -75,7 +76,7 @@ export function App() {
         return;
       }
       if (event.key === 'Escape') return;
-      if (!typing && /^[1-7]$/.test(event.key)) {
+      if (!typing && !event.metaKey && !event.ctrlKey && !event.altKey && /^[1-8]$/.test(event.key)) {
         const next = VIEWS.find((entry) => entry.key === event.key);
         if (next) {
           event.preventDefault();
@@ -141,6 +142,7 @@ export function App() {
     dns: <Dns />,
     email: <Email />,
     website: <Website apiOnline={apiOnline} onOpenSettings={() => setSettingsOpen(true)} onRetry={recheckApi} />,
+    report: <Report apiOnline={apiOnline} />,
     tools: <Tools apiOnline={apiOnline} />,
     browser: <Browser />,
   };

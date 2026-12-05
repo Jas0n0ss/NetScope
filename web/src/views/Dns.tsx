@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { setRouteParams, useRouteParams } from '../lib/route';
-import { Download, Network, RefreshCw, Terminal as TerminalIcon } from 'lucide-react';
+import { Download, GitCompare, Network, RefreshCw, Terminal as TerminalIcon } from 'lucide-react';
 import { Badge, Busy, CopyButton, ErrorState, Panel, SectionTitle, Terminal } from '../components/ui';
 import { toast } from '../components/toast';
-import { dohQuery } from '../lib/net';
+import { compareResolvers, dohQuery, RESOLVER_IDS, resolverName, type ResolverComparison, type ResolverId } from '../lib/net';
 import { formatDig } from '../lib/dig';
 import { addDnsHistory, getDnsHistory } from '../lib/store';
 import { cn, downloadFile, timeAgo } from '../lib/format';
@@ -23,7 +23,9 @@ export function Dns() {
   const t = useT();
   const [name, setName] = useState('');
   const [type, setType] = useState('A');
-  const [resolver, setResolver] = useState<'cloudflare' | 'google'>('cloudflare');
+  const [resolver, setResolver] = useState<ResolverId>('cloudflare');
+  const [comparison, setComparison] = useState<ResolverComparison[] | null>(null);
+  const [comparing, setComparing] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<DnsResult | null>(null);
@@ -39,14 +41,28 @@ export function Dns() {
     const presetName = params.get('name');
     if (!presetName) return;
     const presetType = (params.get('type') || 'A').toUpperCase();
-    const presetResolver = params.get('resolver') === 'google' ? 'google' : 'cloudflare';
+    const requested = params.get('resolver') as ResolverId | null;
+    const presetResolver: ResolverId = requested && RESOLVER_IDS.includes(requested) ? requested : 'cloudflare';
     setName(presetName);
     setType(presetType);
     setResolver(presetResolver);
     void run(presetName, presetType, presetResolver);
   });
 
-  async function run(target = name, recordType = type, resolverId: 'cloudflare' | 'google' = resolver) {
+  async function compare(target = name, recordType = type) {
+    const value = target.trim();
+    if (!value) return;
+    setComparing(true);
+    try {
+      setComparison(await compareResolvers(value, recordType));
+    } catch (reason) {
+      toast((reason as Error).message, 'bad');
+    } finally {
+      setComparing(false);
+    }
+  }
+
+  async function run(target = name, recordType = type, resolverId: ResolverId = resolver) {
     const value = target.trim();
     if (!value) return;
     setLoading(true);
@@ -54,7 +70,8 @@ export function Dns() {
     try {
       const answer = await dohQuery(value, recordType, resolverId);
       setResult(answer);
-      setRouteParams('dns', { name: value, type: recordType, resolver: resolverId === 'google' ? 'google' : null });
+      setRouteParams('dns', { name: value, type: recordType, resolver: resolverId === 'cloudflare' ? null : resolverId });
+      setComparison((current) => (current && current[0]?.result?.name === answer.name && current[0]?.result?.type === recordType ? current : null));
       addDnsHistory({ name: value, type: recordType, at: Date.now() });
       setHistory(getDnsHistory());
     } catch (reason) {
@@ -116,16 +133,29 @@ export function Dns() {
 
           <div className="ml-auto flex items-center gap-1.5">
             <span className="label mr-1">{t('resolver')}</span>
-            {(['cloudflare', 'google'] as const).map((entry) => (
+            {RESOLVER_IDS.map((entry) => (
               <button
                 key={entry}
                 type="button"
-                onClick={() => setResolver(entry)}
+                onClick={() => {
+                  setResolver(entry);
+                  if (name.trim()) void run(name, type, entry);
+                }}
+                aria-pressed={resolver === entry}
                 className={cn('chip', resolver === entry && 'chip-active')}
               >
-                {entry}
+                {resolverName(entry)}
               </button>
             ))}
+            <button
+              type="button"
+              className="chip"
+              disabled={!name.trim() || comparing}
+              onClick={() => void compare()}
+              title={t('Ask every resolver the same question')}
+            >
+              <GitCompare size={11} /> {t(comparing ? 'Comparing' : 'Compare all')}
+            </button>
           </div>
         </div>
 
@@ -151,6 +181,8 @@ export function Dns() {
           </div>
         )}
       </Panel>
+
+      {comparison && <ComparisonPanel rows={comparison} type={type} onClose={() => setComparison(null)} />}
 
       {loading && (
         <Panel>
@@ -284,5 +316,86 @@ export function Dns() {
         </Panel>
       )}
     </div>
+  );
+}
+
+function ComparisonPanel({ rows, type, onClose }: { rows: ResolverComparison[]; type: string; onClose: () => void }) {
+  const t = useT();
+  const counts = new Map<string, number>();
+  rows.forEach((row) => row.fingerprint && counts.set(row.fingerprint, (counts.get(row.fingerprint) ?? 0) + 1));
+  const majority = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '';
+  const agree = rows.every((row) => !row.error && row.fingerprint === majority);
+  const target = rows.find((row) => row.result)?.result?.name ?? '';
+
+  return (
+    <Panel
+      label="resolver comparison"
+      title={
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="truncate font-mono">{target}</span>
+          <Badge tone="info">{type}</Badge>
+        </span>
+      }
+      actions={
+        <span className="flex items-center gap-2">
+          <Badge tone={agree ? 'good' : 'warn'} dot>
+            {t(agree ? 'all resolvers agree' : 'answers differ')}
+          </Badge>
+          <button type="button" className="icon-btn h-7 w-7" onClick={onClose} aria-label={t('Close comparison')}>
+            ×
+          </button>
+        </span>
+      }
+      bodyClassName="p-0"
+    >
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[560px] text-left font-mono text-[11.5px]">
+          <thead>
+            <tr className="border-b border-line text-[9.5px] uppercase tracking-[0.14em] text-dim">
+              <th className="px-4 py-2 font-normal">{t('resolver')}</th>
+              <th className="px-4 py-2 font-normal">{t('status')}</th>
+              <th className="px-4 py-2 font-normal">{t('latency')}</th>
+              <th className="px-4 py-2 font-normal">{t('answers')}</th>
+              <th className="px-4 py-2 font-normal" />
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {rows.map((row) => {
+              const answers = row.result?.answers.filter((answer) => answer.typeName === type.toUpperCase()) ?? [];
+              const matches = !row.error && row.fingerprint === majority;
+              return (
+                <tr key={row.id} className="align-top">
+                  <td className="px-4 py-2.5 text-ink">{row.name}</td>
+                  <td className="px-4 py-2.5 text-muted">{row.error ? t('error') : row.result?.statusText}</td>
+                  <td className="px-4 py-2.5 tabular-nums text-muted">{row.result ? `${row.result.elapsedMs} ms` : '—'}</td>
+                  <td className="px-4 py-2.5 text-ink">
+                    {row.error ? (
+                      <span className="text-danger">{row.error}</span>
+                    ) : answers.length ? (
+                      <ul className="space-y-0.5">
+                        {answers.map((answer, index) => (
+                          <li key={index} className="break-all">
+                            {answer.data}
+                            <span className="ml-2 text-dim">ttl {answer.ttl ?? '—'}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <span className="text-dim">{t('no records')}</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-2.5 text-right">
+                    <Badge tone={matches ? 'good' : 'warn'}>{t(matches ? 'match' : 'differs')}</Badge>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="border-t border-line px-4 py-2.5 text-[11px] leading-relaxed text-dim">
+        {t('Different answers usually mean a recent change still propagating, geo/CDN steering, or filtering by one resolver.')}
+      </p>
+    </Panel>
   );
 }

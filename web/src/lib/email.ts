@@ -44,17 +44,50 @@ const findTxt = (result: DnsResult | undefined, prefix: string): string =>
 
 const gradeFor = (score: number): string => (score >= 90 ? 'A' : score >= 75 ? 'B' : score >= 60 ? 'C' : score >= 40 ? 'D' : 'F');
 
-export async function auditEmail(domain: string, selector = 'default'): Promise<EmailReport> {
+/** Selectors probed when the user leaves the DKIM selector on "auto". */
+export const COMMON_DKIM_SELECTORS = [
+  'default', 'google', 'selector1', 'selector2', 'k1', 'k2', 'k3', 's1', 's2', 'mail', 'dkim', 'smtp',
+  'mx', 'fm1', 'fm2', 'fm3', 'protonmail', 'protonmail2', 'protonmail3', 'zoho', 'zmail', 'mandrill',
+  'mxvault', 'sig1', 'everlytickey1', 'mailjet', 'pm', 'sendgrid', 's1024', 'dkim1', 'key1', 'hs1', 'hs2',
+];
+
+export const isAutoSelector = (selector: string): boolean => {
+  const value = selector.trim().toLowerCase();
+  return value === '' || value === 'auto';
+};
+
+const dkimKey = (result: DnsResult | null | undefined): string => {
+  const values = txts(result ?? undefined);
+  return values.find((text) => /^v=DKIM1/i.test(text)) || values.find((text) => /(^|;)\s*p=/.test(text)) || '';
+};
+
+/** Query every common selector in parallel and return the ones that publish a key. */
+export async function discoverDkim(domain: string): Promise<{ selector: string; record: string; result: DnsResult }[]> {
+  const found = await Promise.all(
+    COMMON_DKIM_SELECTORS.map(async (selector) => {
+      const result = await dohQuery(`${selector}._domainkey.${domain}`, 'TXT').catch(() => null);
+      const record = dkimKey(result);
+      return record && result ? { selector, record, result } : null;
+    }),
+  );
+  return found.filter((entry): entry is { selector: string; record: string; result: DnsResult } => entry !== null);
+}
+
+export async function auditEmail(domain: string, selector = 'auto'): Promise<EmailReport> {
   const clean = domain.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
   if (!clean || !clean.includes('.')) throw new ApiError('Enter a domain, for example example.com.', 'invalid_input');
 
-  const safeSelector = selector.trim() || 'default';
+  const auto = isAutoSelector(selector);
   const started = performance.now();
 
-  const [mx, spfRaw, dkimRaw, dmarcRaw, mtaStsRaw, tlsRptRaw, bimiRaw] = await Promise.all([
+  const [mx, spfRaw, dkimFound, dmarcRaw, mtaStsRaw, tlsRptRaw, bimiRaw] = await Promise.all([
     dohQuery(clean, 'MX').catch(() => null),
     dohQuery(clean, 'TXT').catch(() => null),
-    dohQuery(`${safeSelector}._domainkey.${clean}`, 'TXT').catch(() => null),
+    auto
+      ? discoverDkim(clean)
+      : dohQuery(`${selector.trim()}._domainkey.${clean}`, 'TXT')
+          .then((result) => [{ selector: selector.trim(), record: dkimKey(result), result }])
+          .catch(() => []),
     dohQuery(`_dmarc.${clean}`, 'TXT').catch(() => null),
     dohQuery(`_mta-sts.${clean}`, 'TXT').catch(() => null),
     dohQuery(`_smtp._tls.${clean}`, 'TXT').catch(() => null),
@@ -62,11 +95,14 @@ export async function auditEmail(domain: string, selector = 'default'): Promise<
   ]);
 
   const elapsedMs = Math.round(performance.now() - started);
+  const dkimHits = dkimFound.filter((entry) => entry.record);
+  const safeSelector = dkimHits.length ? dkimHits.map((entry) => entry.selector).join(', ') : auto ? 'auto' : selector.trim();
+  const dkimRaw = dkimFound[0]?.result ?? null;
 
   const results: { label: string; result: DnsResult }[] = [];
   if (mx) results.push({ label: `${clean} MX`, result: mx });
   if (spfRaw) results.push({ label: `${clean} TXT`, result: spfRaw });
-  if (dkimRaw) results.push({ label: `${safeSelector}._domainkey.${clean} TXT`, result: dkimRaw });
+  for (const entry of dkimFound) results.push({ label: `${entry.selector}._domainkey.${clean} TXT`, result: entry.result });
   if (dmarcRaw) results.push({ label: `_dmarc.${clean} TXT`, result: dmarcRaw });
   if (mtaStsRaw) results.push({ label: `_mta-sts.${clean} TXT`, result: mtaStsRaw });
   if (tlsRptRaw) results.push({ label: `_smtp._tls.${clean} TXT`, result: tlsRptRaw });
@@ -75,7 +111,7 @@ export async function auditEmail(domain: string, selector = 'default'): Promise<
   const mxRecords = (mx?.answers || []).map((a) => a.data.replace(/^\d+\s+/, ''));
   const spfRecords = txts(spfRaw ?? undefined).filter((text) => /^v=spf1/i.test(text));
   const spf = spfRecords[0] || '';
-  const dkim = findTxt(dkimRaw ?? undefined, 'v=DKIM1').length ? findTxt(dkimRaw ?? undefined, 'v=DKIM1') : (txts(dkimRaw ?? undefined).find((t) => /p=/.test(t)) || '');
+  const dkim = dkimHits[0]?.record || '';
   const dmarc = findTxt(dmarcRaw ?? undefined, 'v=DMARC1');
   const mtaSts = findTxt(mtaStsRaw ?? undefined, 'v=STSv1');
   const tlsRpt = findTxt(tlsRptRaw ?? undefined, 'v=TLSRPTv1');
@@ -105,10 +141,16 @@ export async function auditEmail(domain: string, selector = 'default'): Promise<
       earned: dkim ? 25 : 0,
       status: dkim ? 'pass' : 'fail',
       detail: dkim
-        ? `Key published at ${safeSelector}._domainkey.`
-        : `No key at ${safeSelector}._domainkey — messages cannot be cryptographically verified.`,
-      records: dkim ? [dkim] : [],
-      query: { name: `${safeSelector}._domainkey.${clean}`, type: 'TXT' },
+        ? `Key published at ${dkimHits.map((entry) => `${entry.selector}._domainkey`).join(', ')}.`
+        : auto
+          ? `No key at ${COMMON_DKIM_SELECTORS.length} common selectors — enter the selector your provider issued.`
+          : `No key at ${safeSelector}._domainkey — messages cannot be cryptographically verified.`,
+      records: dkimHits.map((entry) => `${entry.selector}: ${entry.record}`),
+      query: dkimHits[0]
+        ? { name: `${dkimHits[0].selector}._domainkey.${clean}`, type: 'TXT' }
+        : auto
+          ? null
+          : { name: `${safeSelector}._domainkey.${clean}`, type: 'TXT' },
     },
     {
       id: 'dmarc',

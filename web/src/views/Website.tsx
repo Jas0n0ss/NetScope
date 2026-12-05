@@ -406,7 +406,7 @@ export function Website({
             }
           >
             {rawOpen ? (
-              <pre className="max-h-[420px] overflow-auto bg-inset p-4 font-mono text-[10.5px] leading-relaxed text-muted">
+              <pre tabIndex={0} className="max-h-[420px] overflow-auto bg-inset p-4 font-mono text-[10.5px] leading-relaxed text-muted">
                 {JSON.stringify(report, null, 2)}
               </pre>
             ) : headerNames.length ? (

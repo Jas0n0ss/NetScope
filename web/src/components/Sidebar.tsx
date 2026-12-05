@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Command, Settings2, X } from 'lucide-react';
 import { cn } from '../lib/format';
 import { GROUPS, VIEWS, type ViewId } from '../lib/views';
@@ -5,12 +6,12 @@ import { useT } from '../lib/i18n';
 
 function Mark() {
   return (
-    <span className="relative flex h-9 w-9 items-center justify-center border border-acid/40 bg-acid/[0.07]">
+    <span className="relative flex h-9 w-9 items-center justify-center border border-acid/40 bg-acid/[0.07] text-acid">
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
-        <circle cx="10" cy="10" r="7.5" stroke="#b8f24a" strokeWidth="1.2" opacity="0.55" />
-        <circle cx="10" cy="10" r="3" stroke="#b8f24a" strokeWidth="1.4" />
-        <path d="M10 0v4M10 16v4M0 10h4M16 10h4" stroke="#b8f24a" strokeWidth="1.2" />
-        <circle cx="10" cy="10" r="0.9" fill="#b8f24a" />
+        <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.2" opacity="0.55" />
+        <circle cx="10" cy="10" r="3" stroke="currentColor" strokeWidth="1.4" />
+        <path d="M10 0v4M10 16v4M0 10h4M16 10h4" stroke="currentColor" strokeWidth="1.2" />
+        <circle cx="10" cy="10" r="0.9" fill="currentColor" />
       </svg>
     </span>
   );
@@ -34,6 +35,27 @@ export function Sidebar({
   onOpenSettings: () => void;
 }) {
   const t = useT();
+  const [desktop, setDesktop] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
+
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 1024px)');
+    const onChange = () => setDesktop(query.matches);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
+  // The off-canvas drawer must not be reachable by Tab or screen readers while it is closed.
+  const hiddenDrawer = !desktop && !open;
+
   return (
     <>
       <div
@@ -50,6 +72,8 @@ export function Sidebar({
           open ? 'translate-x-0' : '-translate-x-full',
         )}
         aria-label={t('Primary navigation')}
+        aria-hidden={hiddenDrawer || undefined}
+        {...(hiddenDrawer ? { inert: '' } : {})}
       >
         <div className="flex items-center justify-between px-4 pb-5 pt-5">
           <a

@@ -216,7 +216,7 @@ export const REGIONS: CloudRegion[] = [
     id: name.toLowerCase().replace(/\s+/g, ''),
     name: name.toLowerCase().replace(/\s+/g, ''),
     location,
-    url: `${url}/latency-test.json`,
+    url: url.endsWith('.json') ? url : `${url}/latency-test.json`,
   })),
   ...GCP.map(([id, location]) => ({ cloud: 'gcp' as const, id, name: id, location, url: `https://${id}-run.googleapis.com/` })),
   ...ALIYUN.map(([id, location]) => ({ cloud: 'aliyun' as const, id, name: id, location, url: `https://oss-${id}.aliyuncs.com/` })),

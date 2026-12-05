@@ -149,6 +149,12 @@ export function App() {
 
   return (
     <div className="min-h-screen lg:pl-[252px]">
+      <a href="#main" className="skip-link" onClick={(event) => {
+        event.preventDefault();
+        document.getElementById('main')?.focus();
+      }}>
+        {t('Skip to content')}
+      </a>
       <Sidebar
         active={view}
         onNavigate={navigate}
@@ -167,7 +173,7 @@ export function App() {
         onOpenSettings={() => setSettingsOpen(true)}
       />
 
-      <main id="main" className="mx-auto w-full max-w-[1340px] px-4 pb-16 pt-6 sm:px-6">
+      <main id="main" tabIndex={-1} className="mx-auto w-full outline-none max-w-[1340px] px-4 pb-16 pt-6 sm:px-6">
         {VIEWS.filter((entry) => visited.has(entry.id)).map((entry) => (
           <section key={entry.id} hidden={entry.id !== view} aria-label={t(entry.title)}>
             {views[entry.id]}

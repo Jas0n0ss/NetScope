@@ -14,7 +14,7 @@
   --c-edge: 39 49 57;
   --c-ink: 223 232 234;
   --c-muted: 131 148 156;
-  --c-dim: 90 106 114;
+  --c-dim: 116 132 140;
   --c-acid: 184 242 74;
   --c-teal: 53 217 198;
   --c-amber: 255 189 74;
@@ -39,7 +39,7 @@ html[data-theme='light'] {
   --c-edge: 165 174 158;
   --c-ink: 16 19 15;
   --c-muted: 84 93 84;
-  --c-dim: 122 132 121;
+  --c-dim: 100 109 99;
   --c-acid: 16 19 15;
   --c-teal: 10 92 82;
   --c-amber: 150 84 0;
@@ -97,8 +97,14 @@ html[data-theme='light'] {
   }
 
   :focus-visible {
-    outline: 1px solid rgb(var(--c-acid) / 0.8);
+    outline: 2px solid rgb(var(--c-acid) / 0.9);
     outline-offset: 2px;
+  }
+
+  /* Inputs only change border colour on focus; give keyboard users a ring too. */
+  .input:focus-visible {
+    outline: 2px solid rgb(var(--c-acid) / 0.5);
+    outline-offset: 0;
   }
 
   h1,
@@ -242,6 +248,12 @@ html[data-theme='light'] {
 
   .kv-value {
     @apply break-words text-right font-mono text-[12px] text-ink;
+    overflow-wrap: anywhere;
+  }
+
+  /* Stacked key/value grids pack two per row on phones instead of one. */
+  .kv-dense {
+    @apply grid-cols-2;
   }
 
   .stat-value {
@@ -333,4 +345,69 @@ html[data-theme='light'] {
     break-inside: avoid;
     box-shadow: none !important;
   }
+}
+
+/* Simplified Chinese: CJK fallbacks, and no wide letter-spacing (it breaks up Han characters). */
+html[lang='zh-CN'] body {
+  font-family: InterVariable, Inter, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC',
+    'Source Han Sans SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+}
+html[lang='zh-CN'] .font-mono,
+html[lang='zh-CN'] .label,
+html[lang='zh-CN'] .btn,
+html[lang='zh-CN'] .chip,
+html[lang='zh-CN'] .badge,
+html[lang='zh-CN'] .kv-label {
+  font-family: 'JetBrains MonoVariable', 'JetBrains Mono', 'SFMono-Regular', Menlo, 'PingFang SC', 'Hiragino Sans GB',
+    'Noto Sans SC', 'Microsoft YaHei', monospace;
+}
+html[lang='zh-CN'] .label,
+html[lang='zh-CN'] .btn,
+html[lang='zh-CN'] .chip,
+html[lang='zh-CN'] .badge,
+html[lang='zh-CN'] .kv-label,
+html[lang='zh-CN'] [class*='tracking-['],
+html[lang='zh-CN'] .tracking-micro {
+  letter-spacing: 0.04em;
+}
+
+/* Larger hit areas on touch screens (44px guideline). */
+@media (pointer: coarse) {
+  .icon-btn {
+    height: 2.75rem;
+    width: 2.75rem;
+  }
+  .chip {
+    padding-top: 0.45rem;
+    padding-bottom: 0.45rem;
+  }
+  .btn {
+    min-height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.skip-link {
+  position: fixed;
+  left: 0.75rem;
+  top: -3rem;
+  z-index: 100;
+  padding: 0.5rem 0.75rem;
+  background: rgb(var(--c-acid));
+  color: var(--on-acid);
+  font: 600 12px/1 ui-monospace, monospace;
+  transition: top 0.15s;
+}
+.skip-link:focus {
+  top: 0.75rem;
 }

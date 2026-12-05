@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { setRouteParams, useRouteParams } from '../lib/route';
 import {
   Activity,
   Binary,
@@ -54,9 +55,16 @@ function BitRuler({ version, prefix, hostBits }: { version: 4 | 6; prefix: numbe
 const RowList = ({ rows }: { rows: { label: string; value: string; mono?: boolean; emphasis?: boolean }[] }) => {
   const t = useT();
   return (
-  <div className="divide-y divide-line border border-line">
+  // Phones: short values pair up two per row; long ones (IPv6, binary) take the full width.
+  <div className="grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-1">
     {rows.map((row) => (
-      <div key={row.label} className="flex flex-col gap-1 px-3.5 py-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-5">
+      <div
+        key={row.label}
+        className={cn(
+          'flex flex-col gap-1 bg-panel px-3.5 py-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-5',
+          String(row.value).length > 18 && 'col-span-2 sm:col-span-1',
+        )}
+      >
         <span className="label shrink-0">{t(row.label)}</span>
         <span
           className={cn(
@@ -83,6 +91,21 @@ export function Tools({ apiOnline }: { apiOnline: boolean }) {
   const subnet = useMemo(() => subnetInfo(subnetInput), [subnetInput]);
   const convert = useMemo(() => ipConvert(convertInput), [convertInput]);
   const url = useMemo(() => parseUrlInfo(urlInput), [urlInput]);
+
+  // #/tools?tool=subnet&q=10.0.0.0/8 opens a tool with its input pre-filled.
+  useRouteParams('tools', (params) => {
+    const requested = params.get('tool') as ToolId | null;
+    if (requested && TOOLS.some((entry) => entry.id === requested)) setTool(requested);
+    const q = params.get('q');
+    if (q && (requested === 'subnet' || !requested)) setSubnetInput(q);
+    if (q && requested === 'convert') setConvertInput(q);
+    if (q && requested === 'url') setUrlInput(q);
+  });
+
+  function selectTool(id: ToolId) {
+    setTool(id);
+    setRouteParams('tools', { tool: id === 'subnet' ? null : id });
+  }
 
   const [samples, setSamples] = useState<number[]>([]);
   const [probing, setProbing] = useState(false);
@@ -185,7 +208,8 @@ export function Tools({ apiOnline }: { apiOnline: boolean }) {
                 <li key={entry.id} className="min-w-0">
                   <button
                     type="button"
-                    onClick={() => setTool(entry.id)}
+                    onClick={() => selectTool(entry.id)}
+                    aria-pressed={active}
                     className={cn(
                       'flex h-full w-full items-center gap-2 bg-panel px-2.5 py-2.5 text-left transition-colors lg:border-l-2 lg:px-4',
                       active

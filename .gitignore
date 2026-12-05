@@ -9,7 +9,9 @@ venv/
 
 # Node / tooling
 node_modules/
-package-lock.json
+# web/package-lock.json is committed so CI and deploys install the same tree.
+/package-lock.json
+pyapp/package-lock.json
 npm-debug.log*
 
 # OS / editor

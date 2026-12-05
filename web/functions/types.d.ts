@@ -13,6 +13,8 @@ interface Env {
   RATE_LIMIT_INSPECT?: string;
   RATE_LIMIT_PORT?: string;
   RATE_LIMIT_SMTP?: string;
+  /** Optional Workers Rate Limiting binding (`[[ratelimits]]`), used when the runtime provides it. */
+  RATE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
 }
 
 interface EventContext<EnvType = Env, Params extends string = string, Data = Record<string, unknown>> {

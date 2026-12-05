@@ -1,10 +1,19 @@
 # syntax=docker/dockerfile:1.7
+# Full-stack image: the React console (web/) served by the Flask inspector API (pyapp/).
+
+FROM node:22-alpine AS web
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY web/ ./
+RUN npx vite build
+
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    STATIC_DIR=/app \
+    STATIC_DIR=/app/static \
     PORT=8080
 
 WORKDIR /app
@@ -15,8 +24,7 @@ COPY pyapp/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY pyapp ./pyapp
-COPY index.html site.webmanifest robots.txt ./
-COPY assets ./assets
+COPY --from=web /web/dist ./static
 
 RUN chown -R netscope:netscope /app
 USER netscope

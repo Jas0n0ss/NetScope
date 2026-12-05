@@ -44,12 +44,9 @@ const REASON_PHRASES: Record<number, string> = {
   504: 'Gateway Timeout',
 };
 
-export interface RedirectStep {
-  url: string;
-  status: number;
-  location: string;
-  elapsed_ms: number;
-}
+import type { InspectResponse, RedirectStep } from '../../../shared/api';
+
+export type { RedirectStep };
 
 function reasonPhrase(status: number): string {
   return REASON_PHRASES[status] ?? '';
@@ -138,7 +135,7 @@ function looksLikeHtml(body: Uint8Array): boolean {
   return false;
 }
 
-export async function inspectUrl(rawUrl: string): Promise<Record<string, unknown>> {
+export async function inspectUrl(rawUrl: string): Promise<InspectResponse> {
   const requested = rawUrl.trim();
   let current = await validatePublicUrl(requested);
   const redirects: RedirectStep[] = [];

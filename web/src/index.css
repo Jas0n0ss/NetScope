@@ -1,5 +1,4 @@
-@import '@fontsource-variable/inter/index.css';
-@import '@fontsource-variable/jetbrains-mono/index.css';
+@import './fonts.css';
 
 @tailwind base;
 @tailwind components;
@@ -349,7 +348,7 @@ html[data-theme='light'] {
 
 /* Simplified Chinese: CJK fallbacks, and no wide letter-spacing (it breaks up Han characters). */
 html[lang='zh-CN'] body {
-  font-family: InterVariable, Inter, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC',
+  font-family: 'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC',
     'Source Han Sans SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
 }
 html[lang='zh-CN'] .font-mono,
@@ -358,7 +357,7 @@ html[lang='zh-CN'] .btn,
 html[lang='zh-CN'] .chip,
 html[lang='zh-CN'] .badge,
 html[lang='zh-CN'] .kv-label {
-  font-family: 'JetBrains MonoVariable', 'JetBrains Mono', 'SFMono-Regular', Menlo, 'PingFang SC', 'Hiragino Sans GB',
+  font-family: 'JetBrains Mono Variable', 'JetBrains Mono', 'SFMono-Regular', Menlo, 'PingFang SC', 'Hiragino Sans GB',
     'Noto Sans SC', 'Microsoft YaHei', monospace;
 }
 html[lang='zh-CN'] .label,

@@ -60,20 +60,20 @@ async function route(request: Request, env: Env): Promise<Response> {
     }
 
     case '/api/ip': {
-      enforceGeneral(request, env, 'ip');
+      await enforceGeneral(request, env, 'ip');
       return jsonResponse(await publicIpPayload(request), 200, request, env);
     }
 
     case '/api/inspect': {
-      enforceGeneral(request, env, 'inspect-general');
-      enforceRate(request, 'inspect', limits(env).inspect);
+      await enforceGeneral(request, env, 'inspect-general');
+      await enforceRate(request, 'inspect', limits(env).inspect, env);
       const raw = (query.get('url') ?? '').trim();
       if (!raw) throw new ApiError('missing_url', 'Pass a url query parameter.');
       return jsonResponse(await inspectUrl(raw), 200, request, env);
     }
 
     case '/api/tls': {
-      enforceGeneral(request, env, 'tls');
+      await enforceGeneral(request, env, 'tls');
       const host = (query.get('host') ?? '').trim();
       if (!host) throw new ApiError('missing_host', 'Pass a host query parameter.');
       const port = parsePort(query.get('port'), 443);
@@ -84,7 +84,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     }
 
     case '/api/dns': {
-      enforceGeneral(request, env, 'dns');
+      await enforceGeneral(request, env, 'dns');
       const name = (query.get('name') ?? '').trim();
       if (!name) throw new ApiError('missing_name', 'Pass a name query parameter.');
       const typeParam = query.get('type');
@@ -93,8 +93,8 @@ async function route(request: Request, env: Env): Promise<Response> {
     }
 
     case '/api/port': {
-      enforceGeneral(request, env, 'port-general');
-      enforceRate(request, 'port', limits(env).port);
+      await enforceGeneral(request, env, 'port-general');
+      await enforceRate(request, 'port', limits(env).port, env);
       const host = (query.get('host') ?? '').trim();
       if (!host) throw new ApiError('missing_host', 'Pass a host query parameter.');
       const port = parsePort(query.get('port'), 443);
@@ -102,8 +102,8 @@ async function route(request: Request, env: Env): Promise<Response> {
     }
 
     case '/api/smtp': {
-      enforceGeneral(request, env, 'smtp-general');
-      enforceRate(request, 'smtp', limits(env).smtp);
+      await enforceGeneral(request, env, 'smtp-general');
+      await enforceRate(request, 'smtp', limits(env).smtp, env);
       const host = (query.get('host') ?? '').trim();
       if (!host) throw new ApiError('missing_host', 'Pass a host query parameter.');
       const port = parsePort(query.get('port'), 587);
@@ -139,7 +139,7 @@ export async function handlePlainIp(context: EventContext<Env>): Promise<Respons
   if (request.method !== 'GET') return methodNotAllowed(request, env);
 
   try {
-    enforceGeneral(request, env, 'ip');
+    await enforceGeneral(request, env, 'ip');
     const payload = await publicIpPayload(request);
     return textResponse(`${payload.ip}\n`, 200, request, env);
   } catch (error) {

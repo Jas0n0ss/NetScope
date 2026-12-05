@@ -77,6 +77,24 @@ def test_static_allowlist_blocks_source(client):
     assert client.get("/assets/favicon.svg").status_code == 200
 
 
+def test_static_serves_pwa_files(static_root, client):
+    (static_root / "sw.js").write_text("self.addEventListener('install',()=>{})", encoding="utf-8")
+    (static_root / "manifest.webmanifest").write_text("{}", encoding="utf-8")
+    (static_root / "workbox-1a2b3c.js").write_text("//", encoding="utf-8")
+    (static_root / "icons").mkdir()
+    (static_root / "icons" / "icon-192.png").write_bytes(b"\x89PNG")
+    sw = client.get("/sw.js")
+    assert sw.status_code == 200
+    assert "no-cache" in sw.headers["Cache-Control"] or "max-age=0" in sw.headers["Cache-Control"]
+    manifest = client.get("/manifest.webmanifest")
+    assert manifest.status_code == 200
+    assert manifest.mimetype == "application/manifest+json"
+    assert client.get("/workbox-1a2b3c.js").status_code == 200
+    assert client.get("/icons/icon-192.png").status_code == 200
+    assert client.get("/workbox-../app.py").status_code == 404
+    assert "worker-src 'self'" in client.get("/").headers["Content-Security-Policy"]
+
+
 def test_api_cors_headers(client):
     response = client.get("/api/health", headers={"Origin": "https://example.com"})
     assert response.headers["Access-Control-Allow-Origin"] == "*"

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { setRouteParams, useRouteParams } from '../lib/route';
+import { isTlsDetails, type SmtpResponse } from '../../shared/api';
 import { Download, Mail, Play, ServerCog, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { Badge, Busy, CopyButton, ErrorState, Gauge, Panel, SectionTitle, Terminal } from '../components/ui';
 import { toast } from '../components/toast';
@@ -43,7 +44,7 @@ export function Email() {
   const [digOpen, setDigOpen] = useState(false);
   const [smtpHost, setSmtpHost] = useState('');
   const [smtpPort, setSmtpPort] = useState('587');
-  const [smtp, setSmtp] = useState<any>(null);
+  const [smtp, setSmtp] = useState<SmtpResponse | null>(null);
   const [smtpError, setSmtpError] = useState<string | null>(null);
   const [smtpLoading, setSmtpLoading] = useState(false);
 
@@ -372,10 +373,10 @@ export function Email() {
           <div className="mt-3 space-y-2 border border-line bg-inset p-3">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone={smtp.reachable ? 'good' : 'bad'}>{smtp.reachable ? t('reachable') : t('unreachable')}</Badge>
-              {smtp.tls?.version && <Badge tone="info">{smtp.tls.version}</Badge>}
+              {isTlsDetails(smtp.tls) && smtp.tls.version && <Badge tone="info">{smtp.tls.version}</Badge>}
               {smtp.elapsed_ms !== undefined && <span className="font-mono text-[10px] text-dim">{smtp.elapsed_ms} ms</span>}
             </div>
-            <p className="break-all font-mono text-[10.5px] text-muted">{smtp.banner || t('No banner returned.')}</p>
+            <p className="whitespace-pre-line break-all font-mono text-[10.5px] text-muted">{smtp.banner?.join('\n') || t('No banner returned.')}</p>
             {capabilityChips(smtp).length > 0 && (
               <div className="flex flex-wrap gap-1">
                 {capabilityChips(smtp).map((cap: string) => (

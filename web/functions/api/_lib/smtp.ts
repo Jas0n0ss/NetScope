@@ -20,18 +20,9 @@ const SMTP_MAX_LINES = 100;
 const SMTP_HELO_NAME = 'netscope.local';
 const encoder = new TextEncoder();
 
-export interface SmtpCapabilities {
-  starttls: boolean;
-  size: string;
-  pipelining: boolean;
-  '8bitmime': boolean;
-  smtputf8: boolean;
-  dsn: boolean;
-  chunking: boolean;
-  enhancedstatuscodes: boolean;
-  auth: string[];
-  extensions: string[];
-}
+import type { SmtpCapabilities, SmtpResponse } from '../../../shared/api';
+
+export type { SmtpCapabilities };
 
 function emptyCapabilities(): SmtpCapabilities {
   return {
@@ -199,7 +190,7 @@ function connectSocket(address: string, port: number, implicit: boolean): Socket
   return connect({ hostname: address, port }, { secureTransport: implicit ? 'on' : 'starttls' });
 }
 
-export async function smtpLookup(host: string, port: number, mode: string): Promise<Record<string, unknown>> {
+export async function smtpLookup(host: string, port: number, mode: string): Promise<SmtpResponse> {
   if (mode !== 'auto' && mode !== 'starttls' && mode !== 'implicit') {
     throw new ApiError('invalid_mode', 'Mode must be auto, starttls or implicit.');
   }

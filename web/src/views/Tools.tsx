@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { setRouteParams, useRouteParams } from '../lib/route';
+import type { PortResponse } from '../../shared/api';
 import {
   Activity,
   Binary,
@@ -116,7 +117,7 @@ export function Tools({ apiOnline }: { apiOnline: boolean }) {
   const [portHost, setPortHost] = useState('example.com');
   const [portNumber, setPortNumber] = useState('443');
   const [portLoading, setPortLoading] = useState(false);
-  const [portResult, setPortResult] = useState<any>(null);
+  const [portResult, setPortResult] = useState<PortResponse | null>(null);
   const [portError, setPortError] = useState<string | null>(null);
 
   async function runLatency() {
@@ -523,13 +524,14 @@ export function Tools({ apiOnline }: { apiOnline: boolean }) {
                 <div className="mt-3 space-y-3">
                   <div className="flex flex-wrap gap-2">
                     <Badge tone={portResult.open ? 'good' : 'bad'}>{portResult.open ? t('open') : t('closed / filtered')}</Badge>
-                    {portResult.elapsed_ms !== undefined && <span className="font-mono text-[10px] text-dim">{portResult.elapsed_ms} ms</span>}
+                    {portResult.latency_ms !== undefined && <span className="font-mono text-[10px] text-dim">{portResult.latency_ms} ms</span>}
                   </div>
                   <KVGrid
                     rows={[
                       { label: t('Host'), value: portResult.host || portHost, mono: true },
                       { label: t('Port'), value: String(portResult.port || portNumber), mono: true },
-                      { label: t('Banner'), value: portResult.banner || '—', full: true, mono: true },
+                      { label: t('Address'), value: portResult.address || '—', mono: true },
+                      ...(portResult.error ? [{ label: t('Error'), value: portResult.error, full: true }] : []),
                     ]}
                   />
                 </div>

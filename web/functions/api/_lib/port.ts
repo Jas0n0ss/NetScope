@@ -1,6 +1,7 @@
 /** Single TCP port reachability probe using `cloudflare:sockets`. */
 
 import { connect, type Socket } from 'cloudflare:sockets';
+import type { PortResponse } from '../../../shared/api';
 import { ApiError } from './errors';
 import { resolvePublicHost } from './target';
 import { errorMessage, isTimeoutError, withTimeout } from './util';
@@ -31,7 +32,7 @@ export async function closeSocket(socket: Socket | null): Promise<void> {
   }
 }
 
-export async function checkPort(host: string, port: number): Promise<Record<string, unknown>> {
+export async function checkPort(host: string, port: number): Promise<PortResponse> {
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new ApiError('invalid_port', 'The port must be between 1 and 65535.');
   }

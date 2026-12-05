@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
 import { StatusBar } from './components/StatusBar';
@@ -13,13 +13,16 @@ import { goTo, parseHash } from './lib/route';
 import { promptInstall, useCanInstall } from './lib/pwa';
 import { useT } from './lib/i18n';
 import { Overview } from './views/Overview';
-import { Lookup } from './views/Lookup';
-import { Dns } from './views/Dns';
-import { Email } from './views/Email';
-import { Website } from './views/Website';
-import { Tools } from './views/Tools';
-import { Browser } from './views/Browser';
-import { Report } from './views/Report';
+import { Busy } from './components/ui';
+
+// Every view except the landing Overview is split into its own chunk and loaded on first visit.
+const Lookup = lazy(() => import('./views/Lookup').then((module) => ({ default: module.Lookup })));
+const Dns = lazy(() => import('./views/Dns').then((module) => ({ default: module.Dns })));
+const Email = lazy(() => import('./views/Email').then((module) => ({ default: module.Email })));
+const Website = lazy(() => import('./views/Website').then((module) => ({ default: module.Website })));
+const Report = lazy(() => import('./views/Report').then((module) => ({ default: module.Report })));
+const Tools = lazy(() => import('./views/Tools').then((module) => ({ default: module.Tools })));
+const Browser = lazy(() => import('./views/Browser').then((module) => ({ default: module.Browser })));
 
 const readHash = (): ViewId => parseHash().view;
 
@@ -176,7 +179,7 @@ export function App() {
       <main id="main" tabIndex={-1} className="mx-auto w-full outline-none max-w-[1340px] px-4 pb-16 pt-6 sm:px-6">
         {VIEWS.filter((entry) => visited.has(entry.id)).map((entry) => (
           <section key={entry.id} hidden={entry.id !== view} aria-label={t(entry.title)}>
-            {views[entry.id]}
+            <Suspense fallback={<Busy label={t('Loading')} />}>{views[entry.id]}</Suspense>
           </section>
         ))}
       </main>

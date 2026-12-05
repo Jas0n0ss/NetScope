@@ -54,6 +54,12 @@ export default defineConfig({
     target: 'es2020',
     cssCodeSplit: true,
     chunkSizeWarningLimit: 900,
+    rollupOptions: {
+      output: {
+        // React rarely changes between deploys; keep it in its own long-cached chunk.
+        manualChunks: { react: ['react', 'react-dom'] },
+      },
+    },
   },
   server: {
     port: 5180,

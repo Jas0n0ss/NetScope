@@ -123,3 +123,75 @@ export interface PortResponse {
 
 export const isTlsDetails = (value: TlsResult | null | undefined): value is TlsDetails =>
   Boolean(value) && typeof (value as TlsError).error !== 'string';
+
+export interface HttpDebugHop {
+  url: string;
+  status: number;
+  status_text: string;
+  ttfb_ms: number;
+  total_ms?: number;
+  location?: string;
+  headers: [string, string][];
+}
+
+export interface HttpDebugResponse {
+  ok: true;
+  method: string;
+  user_agent: string;
+  request_headers: [string, string][];
+  hops: HttpDebugHop[];
+  final_url: string;
+  elapsed_ms: number;
+  body_preview: string;
+  body_preview_bytes: number;
+  body_binary: boolean;
+}
+
+export type ProbeKind = 'ping' | 'http' | 'tcp' | 'dns';
+
+export interface ProbeNode {
+  id: string;
+  country_code: string;
+  country: string;
+  city: string;
+  ip: string;
+  asn: string;
+}
+
+export interface ProbeStartResponse {
+  ok: true;
+  kind: ProbeKind;
+  host: string;
+  id: string;
+  nodes: ProbeNode[];
+}
+
+/** Raw per-node results as check-host.net returns them; `null` means still running. */
+export interface ProbeResultResponse {
+  ok: true;
+  id: string;
+  results: Record<string, unknown>;
+}
+
+export interface MacVendorResponse {
+  ok: true;
+  oui: string;
+  vendor: string | null;
+}
+
+export interface CtEntry {
+  id: string;
+  common_name: string;
+  names: string[];
+  issuer: string;
+  not_before: string;
+  not_after: string;
+}
+
+export interface CtLogResponse {
+  ok: true;
+  domain: string;
+  total: number;
+  issuers: Record<string, number>;
+  entries: CtEntry[];
+}

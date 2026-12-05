@@ -71,7 +71,7 @@ export async function sslLabsInfo(host: string, port: number, timeoutMs = SSL_LA
       all: 'done',
     });
     const response = await fetch(`https://api.ssllabs.com/api/v3/analyze?${query.toString()}`, {
-      headers: { accept: 'application/json', 'user-agent': 'NetScope/2.1 (+https://lsp.404x.io)' },
+      headers: { accept: 'application/json', 'user-agent': 'NetScope/2.2 (+https://lsp.404x.io)' },
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (!response.ok) return null;

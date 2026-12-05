@@ -15,7 +15,8 @@ import { errorMessage, isTimeoutError, readCappedBytes } from './util';
 import { isIP } from './ip';
 import { sslLabsInfo } from './ssllabs';
 
-import type { TlsDetails, TlsError, TlsResult } from '../../../shared/api';
+import type { CtEntry, CtLogResponse, TlsDetails, TlsError, TlsResult } from '../../../shared/api';
+import { ApiError } from './errors';
 
 export type { TlsDetails, TlsError, TlsResult };
 
@@ -42,7 +43,7 @@ interface Candidate {
 const CRT_SH_TIMEOUT = 8000;
 const CRT_SH_MAX_BYTES = 4 * 1024 * 1024;
 const CRT_SH_FINGERPRINT_TIMEOUT = 4500;
-const USER_AGENT = 'NetScope/2.1 (+https://github.com/Jas0n0ss/lsp)';
+const USER_AGENT = 'NetScope/2.2 (+https://github.com/Jas0n0ss/NetScope)';
 
 function parseCrtDate(value: string | undefined): number | null {
   if (!value) return null;
@@ -328,4 +329,24 @@ export async function tlsInfo(host: string, port = 443, options: TlsLookupOption
     const reason = errorMessage(error).trim().replace(/\.+$/, '');
     return { error: `Certificate details are unavailable: ${reason}.` };
   }
+}
+
+/** Currently valid certificates logged in Certificate Transparency for a domain (newest first). */
+export async function ctLog(domain: string): Promise<CtLogResponse> {
+  const rows = await fetchCrtShRows(domain, 10000).catch((error: unknown) => {
+    throw new ApiError('upstream_error', `Certificate Transparency lookup failed: ${errorMessage(error)}`, 502);
+  });
+  const entries: CtEntry[] = rows
+    .map((row) => ({
+      id: String(row.id ?? ''),
+      common_name: row.common_name ?? '',
+      names: certificateNames(row).slice(0, 20),
+      issuer: (/(?:^|,\s*)O=("?)([^,"]+)\1/.exec(row.issuer_name ?? '')?.[2] ?? row.issuer_name ?? '').trim(),
+      not_before: row.not_before ? isoUtc(parseCrtDate(row.not_before) ?? 0) : '',
+      not_after: row.not_after ? isoUtc(parseCrtDate(row.not_after) ?? 0) : '',
+    }))
+    .sort((a, b) => b.not_before.localeCompare(a.not_before));
+  const issuers: Record<string, number> = {};
+  for (const entry of entries) issuers[entry.issuer] = (issuers[entry.issuer] ?? 0) + 1;
+  return { ok: true, domain, total: entries.length, issuers, entries: entries.slice(0, 50) };
 }

@@ -8,7 +8,7 @@ Pages Functions. No npm dependencies: only `cloudflare:sockets` and Web APIs
 web/functions/
 ├── types.d.ts              # minimal PagesFunction + cloudflare:sockets types
 ├── ip.ts                   # GET /ip (plain text)
-├── api/[[path]].ts         # GET /api/* router
+├── api/[[path]].ts         # /api/* router (GET; POST only for /api/speed/up)
 └── api/_lib/               # helpers (ignored by Pages routing, "_" prefix)
 ```
 
@@ -25,6 +25,11 @@ web/functions/
 | GET | `/api/dns?name=&type=` | DoH JSON (Cloudflare, then Google) |
 | GET | `/api/port?host=&port=` | single TCP connect via `cloudflare:sockets` |
 | GET | `/api/smtp?host=&port=587&mode=auto` | banner, EHLO, STARTTLS |
+| GET | `/api/http?url=&method=&ua=&h=&follow=` | HTTP debugger, one request per hop |
+| GET | `/api/ct?domain=` | currently valid certificates from crt.sh |
+| GET | `/api/probe?type=&host=` · `/api/probe/result?id=` | check-host.net relay (ping, http, tcp, dns) |
+| GET | `/api/mac?mac=` | OUI vendor via api.macvendors.com, cached a week |
+| GET/POST | `/api/speed/down?bytes=` · `/api/speed/up` | speed test (≤ 50 MB down, ≤ 30 MB up) |
 
 `OPTIONS` is handled for every route. Everything else returns `405`.
 

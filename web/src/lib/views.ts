@@ -9,10 +9,11 @@ import {
   Search,
   ShieldCheck,
   Wrench,
+  Zap,
   type LucideIcon,
 } from 'lucide-react';
 
-export type ViewId = 'overview' | 'lookup' | 'dns' | 'email' | 'website' | 'report' | 'tools' | 'browser';
+export type ViewId = 'overview' | 'lookup' | 'dns' | 'email' | 'website' | 'report' | 'tools' | 'speed' | 'browser';
 
 export type ViewMeta = {
   id: ViewId;
@@ -91,10 +92,20 @@ export const VIEWS: ViewMeta[] = [
     label: 'Tools',
     title: 'Network toolbox',
     kicker: 'utilities',
-    description: 'Subnets, conversions, URL anatomy, probes',
+    description: 'Encoders, JWT, CIDR, WHOIS, SSL, HTTP, BGP, blocklists',
     group: 'utility',
     key: '6',
     icon: Wrench,
+  },
+  {
+    id: 'speed',
+    label: 'Speed',
+    title: 'Speed and reachability',
+    kicker: 'performance',
+    description: 'Speed test, cloud region latency, global probes, leak test',
+    group: 'monitor',
+    key: '9',
+    icon: Zap,
   },
   {
     id: 'browser',

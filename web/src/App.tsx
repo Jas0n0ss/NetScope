@@ -22,6 +22,7 @@ const Email = lazy(() => import('./views/Email').then((module) => ({ default: mo
 const Website = lazy(() => import('./views/Website').then((module) => ({ default: module.Website })));
 const Report = lazy(() => import('./views/Report').then((module) => ({ default: module.Report })));
 const Tools = lazy(() => import('./views/Tools').then((module) => ({ default: module.Tools })));
+const Speed = lazy(() => import('./views/Speed').then((module) => ({ default: module.Speed })));
 const Browser = lazy(() => import('./views/Browser').then((module) => ({ default: module.Browser })));
 
 const readHash = (): ViewId => parseHash().view;
@@ -79,7 +80,7 @@ export function App() {
         return;
       }
       if (event.key === 'Escape') return;
-      if (!typing && !event.metaKey && !event.ctrlKey && !event.altKey && /^[1-8]$/.test(event.key)) {
+      if (!typing && !event.metaKey && !event.ctrlKey && !event.altKey && /^[1-9]$/.test(event.key)) {
         const next = VIEWS.find((entry) => entry.key === event.key);
         if (next) {
           event.preventDefault();
@@ -147,6 +148,7 @@ export function App() {
     website: <Website apiOnline={apiOnline} onOpenSettings={() => setSettingsOpen(true)} onRetry={recheckApi} />,
     report: <Report apiOnline={apiOnline} />,
     tools: <Tools apiOnline={apiOnline} />,
+    speed: <Speed apiOnline={apiOnline} />,
     browser: <Browser />,
   };
 

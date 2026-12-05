@@ -558,3 +558,32 @@ export function parseUserAgent(userAgent = navigator.userAgent) {
 
   return { browser, browserVersion, os, osVersion, engine, deviceType };
 }
+
+const BOT_PATTERNS: [string, RegExp][] = [
+  ['Googlebot', /Googlebot|Google-InspectionTool|AdsBot-Google/i],
+  ['Bingbot', /bingbot|BingPreview/i],
+  ['Baiduspider', /Baiduspider/i],
+  ['YandexBot', /YandexBot/i],
+  ['Applebot', /Applebot/i],
+  ['DuckDuckBot', /DuckDuckBot/i],
+  ['Sogou', /Sogou/i],
+  ['Bytespider', /Bytespider/i],
+  ['GPTBot', /GPTBot|ChatGPT-User|OAI-SearchBot/i],
+  ['PerplexityBot', /PerplexityBot/i],
+  ['CCBot', /CCBot/i],
+  ['facebookexternalhit', /facebookexternalhit|meta-externalagent/i],
+  ['Twitterbot', /Twitterbot/i],
+  ['Slackbot', /Slackbot/i],
+  ['Headless Chrome', /HeadlessChrome/i],
+  ['curl', /^curl\//i],
+  ['Wget', /^Wget\//i],
+  ['python-requests', /python-requests|aiohttp|httpx/i],
+  ['Go HTTP client', /Go-http-client/i],
+];
+
+/** Name of a known crawler or scripted client, or null for an ordinary browser. */
+export function detectBot(userAgent: string): string | null {
+  for (const [name, pattern] of BOT_PATTERNS) if (pattern.test(userAgent)) return name;
+  if (/bot|crawler|spider|crawling/i.test(userAgent)) return 'Generic crawler';
+  return null;
+}

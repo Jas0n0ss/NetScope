@@ -21,7 +21,7 @@ function applyHeaders(headers: Headers, request: Request, env: Env): void {
     headers.set('access-control-allow-origin', cors.origin);
     if (cors.vary) headers.set('vary', 'Origin');
   }
-  headers.set('access-control-allow-methods', 'GET, OPTIONS');
+  headers.set('access-control-allow-methods', 'GET, POST, OPTIONS');
   headers.set('access-control-allow-headers', 'Accept, Content-Type');
   headers.set('access-control-max-age', '600');
   headers.set('cache-control', 'no-store');

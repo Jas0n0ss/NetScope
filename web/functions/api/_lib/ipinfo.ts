@@ -2,7 +2,7 @@
 
 import { ipFamily, isPublicIP } from './ip';
 
-const USER_AGENT = 'NetScope/2.1 (+https://github.com/Jas0n0ss/lsp)';
+const USER_AGENT = 'NetScope/2.2 (+https://github.com/Jas0n0ss/NetScope)';
 
 export type IpSource = 'client' | 'server-egress' | 'client-private';
 

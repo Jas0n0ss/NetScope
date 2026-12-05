@@ -25,9 +25,10 @@
 - **Email**: SPF, DKIM (with **automatic selector discovery**), DMARC, MTA-STS, TLS-RPT and BIMI, scored 0–100; read-only SMTP banner/EHLO/STARTTLS probe.
 - **Website**: headers, redirect chain, metadata, TLS certificate and a security-header grade.
 - **Domain health report**: DNS, registry, email and website in one weighted score with prioritized findings; share by link, copy as Markdown, download JSON or print to PDF.
-- **Tools**: subnet calculator (IPv4/IPv6), IP converter, URL anatomy, latency probe, WebRTC leak check, TCP port check.
+- **Tools** (20): subnet calculator, CIDR merge with firewall export (iptables, nftables, nginx, Apache, Cisco, AWS, Cloudflare), IP converter, IPv6 helpers (ip6.arpa, prefix split, ULA, embedded IPv4), MAC vendor and EUI-64, Base64/URL/hex/HTML encoders, JWT decoder with HMAC verification, Unix timestamps, MD5/SHA/HMAC hashes, URL anatomy, User-Agent parser with bot detection, SPF/DMARC builders, WHOIS/RDAP with expiry, SSL certificate plus Certificate Transparency log, HTTP request debugger, ASN/BGP/RPKI, DNSBL blocklists, TCP port check, latency probe, WebRTC check.
+- **Speed**: speed test against the nearest Cloudflare edge, browser latency to every region of AWS, Azure, Google Cloud, Alibaba Cloud and Tencent Cloud, ping/HTTP/TCP/DNS-propagation checks from ~40 locations, VPN/WebRTC leak test.
 - **Browser**: what any site can read about this device.
-- **Installable PWA** that opens offline; shareable deep links for every view; keyboard shortcuts `1`–`8` and `⌘K`.
+- **Installable PWA** that opens offline; shareable deep links for every view; keyboard shortcuts `1`–`9` and `⌘K`.
 - No cookies, no analytics, no third-party fonts. WCAG AA contrast, keyboard and screen-reader support.
 
 ## API
@@ -44,6 +45,11 @@ All responses are JSON; errors are `{ "ok": false, "error": { "code", "message",
 | `GET` | `/api/dns?name=example.com&type=A` | Server-side DNS lookup |
 | `GET` | `/api/smtp?host=smtp.gmail.com&port=587&mode=auto` | Read-only SMTP banner, EHLO, STARTTLS and AUTH capabilities |
 | `GET` | `/api/port?host=example.com&port=443` | Single TCP port reachability |
+| `GET` | `/api/http?url=…&method=GET&ua=chrome&h=Name:%20value&follow=1` | HTTP debugger: every hop's status, headers and TTFB, body preview (Workers only) |
+| `GET` | `/api/ct?domain=example.com` | Valid certificates in Certificate Transparency logs (Workers only) |
+| `GET` | `/api/probe?type=ping\|http\|tcp\|dns&host=…` · `/api/probe/result?id=` | Multi-location checks via check-host.net (Workers only) |
+| `GET` | `/api/mac?mac=00:1A:2B:3C:4D:5E` | MAC vendor from the IEEE OUI registry (Workers only) |
+| `GET` · `POST` | `/api/speed/down?bytes=N` · `/api/speed/up` | Speed-test download and upload (Workers only) |
 
 Every outbound request is checked against private, loopback, link-local, CGNAT and metadata ranges (SSRF protection),
 and every endpoint is rate limited per client IP.

@@ -35,7 +35,7 @@ except Exception:  # pragma: no cover - exercised only when the dependency is ab
     dns = None
     HAVE_DNS = False
 
-APP_VERSION = "2.1.0"
+APP_VERSION = "2.2.0"
 USER_AGENT = "NetScope/2.0 (+https://github.com/Jas0n0ss/lsp)"
 MAX_REDIRECTS = 5
 MAX_BODY_BYTES = 2 * 1024 * 1024

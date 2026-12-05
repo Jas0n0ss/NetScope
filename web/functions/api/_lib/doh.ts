@@ -63,7 +63,7 @@ async function queryResolver(
   const response = await fetch(resolver.build(name, type), {
     headers: {
       accept: 'application/dns-json',
-      'user-agent': 'NetScope/2.1 (+https://github.com/Jas0n0ss/lsp)',
+      'user-agent': 'NetScope/2.2 (+https://github.com/Jas0n0ss/NetScope)',
     },
     signal: AbortSignal.timeout(timeoutMs),
   });

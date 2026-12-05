@@ -10,7 +10,7 @@ import { validatePublicUrl, resolvePublicHost, MAX_REDIRECTS } from './target';
 import { extractMetadata } from './meta';
 import { tlsInfo, type TlsResult } from './tls';
 
-const USER_AGENT = 'NetScope/2.1 (+https://github.com/Jas0n0ss/lsp)';
+const USER_AGENT = 'NetScope/2.2 (+https://github.com/Jas0n0ss/NetScope)';
 const MAX_BODY_BYTES = 512 * 1024;
 const HOP_TIMEOUT_MS = 12000;
 const HTTP_BUDGET_MS = 18000;

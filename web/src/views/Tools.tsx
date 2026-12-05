@@ -3,7 +3,20 @@ import { setRouteParams, useRouteParams } from '../lib/route';
 import type { PortResponse } from '../../shared/api';
 import {
   Activity,
+  Ban,
   Binary,
+  Braces,
+  Clock,
+  Cpu,
+  FileSearch,
+  Hash,
+  KeyRound,
+  ListTree,
+  Lock,
+  MailCheck,
+  Route as RouteIcon,
+  Send,
+  Smartphone,
   Calculator,
   Copy,
   Link2,
@@ -19,17 +32,63 @@ import { ipConvert, parseUrlInfo, subnetInfo, isIP, isIPv4 } from '../lib/tools'
 import { checkPort } from '../lib/net';
 import { cn, copyText, fmtMs } from '../lib/format';
 import { useT, toolNote } from '../lib/i18n';
+import { CidrTool, EncodeTool, HashTool, Ipv6Tool, JwtTool, MacTool, MailRecordTool, TimeTool, UaTool } from './tools/local';
+import { AsnTool, DnsblTool, HttpTool, SslTool, WhoisTool } from './tools/network';
 
-type ToolId = 'subnet' | 'convert' | 'url' | 'latency' | 'webrtc' | 'port';
+type ToolId =
+  | 'subnet'
+  | 'cidr'
+  | 'convert'
+  | 'ipv6'
+  | 'url'
+  | 'encode'
+  | 'jwt'
+  | 'time'
+  | 'hash'
+  | 'mac'
+  | 'ua'
+  | 'mailrec'
+  | 'whois'
+  | 'ssl'
+  | 'http'
+  | 'asn'
+  | 'dnsbl'
+  | 'port'
+  | 'latency'
+  | 'webrtc';
 
-const TOOLS: { id: ToolId; label: string; hint: string; icon: any }[] = [
-  { id: 'subnet', label: 'Subnet', hint: 'CIDR math', icon: Calculator },
-  { id: 'convert', label: 'Convert', hint: 'IPv4 / IPv6', icon: Binary },
-  { id: 'url', label: 'URL anatomy', hint: 'parse & flags', icon: Link2 },
-  { id: 'latency', label: 'Latency', hint: 'origin probe', icon: Activity },
-  { id: 'webrtc', label: 'WebRTC', hint: 'ICE leak check', icon: Radar },
-  { id: 'port', label: 'Port check', hint: 'needs api', icon: Plug },
+type ToolGroup = 'ip' | 'dev' | 'intel' | 'probe';
+
+const TOOL_GROUPS: { id: ToolGroup; label: string }[] = [
+  { id: 'ip', label: 'Addressing' },
+  { id: 'dev', label: 'Encoding & dev' },
+  { id: 'intel', label: 'Network intel' },
+  { id: 'probe', label: 'Probes' },
 ];
+
+const TOOLS: { id: ToolId; label: string; hint: string; icon: any; group: ToolGroup }[] = [
+  { id: 'subnet', label: 'Subnet', hint: 'CIDR math', icon: Calculator, group: 'ip' },
+  { id: 'cidr', label: 'CIDR merge', hint: 'aggregate & firewall export', icon: ListTree, group: 'ip' },
+  { id: 'convert', label: 'Convert', hint: 'IPv4 / IPv6', icon: Binary, group: 'ip' },
+  { id: 'ipv6', label: 'IPv6', hint: 'arpa, split, ULA', icon: Network, group: 'ip' },
+  { id: 'mac', label: 'MAC address', hint: 'vendor & EUI-64', icon: Cpu, group: 'ip' },
+  { id: 'encode', label: 'Encode', hint: 'Base64, URL, hex', icon: Braces, group: 'dev' },
+  { id: 'jwt', label: 'JWT', hint: 'decode & verify', icon: KeyRound, group: 'dev' },
+  { id: 'time', label: 'Timestamp', hint: 'Unix ⇄ date', icon: Clock, group: 'dev' },
+  { id: 'hash', label: 'Hash', hint: 'MD5, SHA, HMAC', icon: Hash, group: 'dev' },
+  { id: 'url', label: 'URL anatomy', hint: 'parse & flags', icon: Link2, group: 'dev' },
+  { id: 'ua', label: 'User-Agent', hint: 'parse & bot check', icon: Smartphone, group: 'dev' },
+  { id: 'mailrec', label: 'SPF / DMARC', hint: 'record builder', icon: MailCheck, group: 'dev' },
+  { id: 'whois', label: 'WHOIS', hint: 'RDAP & expiry', icon: FileSearch, group: 'intel' },
+  { id: 'ssl', label: 'SSL certificate', hint: 'cert & CT log', icon: Lock, group: 'intel' },
+  { id: 'http', label: 'HTTP debugger', hint: 'headers & redirects', icon: Send, group: 'intel' },
+  { id: 'asn', label: 'ASN / BGP', hint: 'routing & RPKI', icon: RouteIcon, group: 'intel' },
+  { id: 'dnsbl', label: 'Blocklists', hint: 'DNSBL check', icon: Ban, group: 'intel' },
+  { id: 'port', label: 'Port check', hint: 'TCP reachability', icon: Plug, group: 'probe' },
+  { id: 'latency', label: 'Latency', hint: 'origin probe', icon: Activity, group: 'probe' },
+  { id: 'webrtc', label: 'WebRTC', hint: 'ICE leak check', icon: Radar, group: 'probe' },
+];
+
 
 function BitRuler({ version, prefix, hostBits }: { version: 4 | 6; prefix: number; hostBits: number }) {
   const total = version === 4 ? 32 : 128;
@@ -195,14 +254,16 @@ export function Tools({ apiOnline }: { apiOnline: boolean }) {
       <SectionTitle
         kicker="utilities"
         title="Network toolbox"
-        right={<span className="font-mono text-[10px] uppercase tracking-[0.14em] text-dim">{t('six instruments · all local')}</span>}
+        right={<span className="font-mono text-[10px] uppercase tracking-[0.14em] text-dim">{t('{n} instruments', { n: TOOLS.length })}</span>}
       />
 
       <div className="grid gap-3 lg:grid-cols-[210px_1fr]">
         <nav className="panel h-fit min-w-0 lg:sticky lg:top-[68px]">
-          <p className="label hidden px-4 pb-2 pt-3 lg:block">{t('instruments')}</p>
-          <ul className="grid grid-cols-3 gap-px bg-line lg:flex lg:flex-col lg:gap-0 lg:bg-transparent">
-            {TOOLS.map((entry) => {
+                    {TOOL_GROUPS.map((group) => (
+            <div key={group.id}>
+              <p className="label border-t border-line px-3 pb-1.5 pt-2.5 lg:px-4">{t(group.label)}</p>
+              <ul className="grid grid-cols-3 gap-px bg-line lg:flex lg:flex-col lg:gap-0 lg:bg-transparent">
+                {TOOLS.filter((entry) => entry.group === group.id).map((entry) => {
               const Icon = entry.icon;
               const active = tool === entry.id;
               return (
@@ -227,7 +288,9 @@ export function Tools({ apiOnline }: { apiOnline: boolean }) {
                 </li>
               );
             })}
-          </ul>
+              </ul>
+            </div>
+          ))}
           <div className="hidden border-t border-line px-4 py-3 lg:block">
             <p className="font-mono text-[9px] leading-relaxed text-dim">
               {t('No data leaves the browser except DNS queries and optional API calls.')}
@@ -236,6 +299,20 @@ export function Tools({ apiOnline }: { apiOnline: boolean }) {
         </nav>
 
         <div className="min-w-0">
+          {tool === 'cidr' && <CidrTool />}
+          {tool === 'ipv6' && <Ipv6Tool />}
+          {tool === 'mac' && <MacTool apiOnline={apiOnline} />}
+          {tool === 'encode' && <EncodeTool />}
+          {tool === 'jwt' && <JwtTool />}
+          {tool === 'time' && <TimeTool />}
+          {tool === 'hash' && <HashTool />}
+          {tool === 'ua' && <UaTool />}
+          {tool === 'mailrec' && <MailRecordTool />}
+          {tool === 'whois' && <WhoisTool />}
+          {tool === 'ssl' && <SslTool apiOnline={apiOnline} />}
+          {tool === 'http' && <HttpTool apiOnline={apiOnline} />}
+          {tool === 'asn' && <AsnTool />}
+          {tool === 'dnsbl' && <DnsblTool />}
           {tool === 'subnet' && (
             <Panel label="subnet calculator" title="CIDR analysis">
               <input

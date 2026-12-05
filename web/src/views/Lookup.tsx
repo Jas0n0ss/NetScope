@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { setRouteParams, useRouteParams } from '../lib/route';
 import { ChevronDown, Download, ExternalLink, Globe2, MapPin, Radar, Search } from 'lucide-react';
 import { Badge, Busy, CopyButton, ErrorState, GeoPlot, KVGrid, Panel, SectionTitle } from '../components/ui';
 import { toast } from '../components/toast';
@@ -19,26 +20,12 @@ export function Lookup() {
   const [rdap, setRdap] = useState<RdapResult | null>(null);
   const [rawOpen, setRawOpen] = useState(false);
 
-  useEffect(() => {
-    const onQuick = (event: Event) => {
-      const target = (event as CustomEvent<{ target: string }>).detail?.target;
-      if (target) {
-        setQuery(target);
-        void run(target);
-      }
-    };
-    window.addEventListener('netscope:lookup', onQuick);
-    return () => window.removeEventListener('netscope:lookup', onQuick);
-  }, []);
-
-  useEffect(() => {
-    const params = new URLSearchParams((window.location.hash.split('?')[1] || '').replace(/^\?/, ''));
+  useRouteParams('lookup', (params) => {
     const preset = params.get('q');
-    if (preset) {
-      setQuery(preset);
-      void run(preset);
-    }
-  }, []);
+    if (!preset) return;
+    setQuery(preset);
+    void run(preset);
+  });
 
   async function run(target = query) {
     const value = target.trim();
@@ -50,6 +37,7 @@ export function Lookup() {
       const info = await lookupIP(value);
       setGeo(info);
       setRdap(null);
+      setRouteParams('lookup', { q: value });
       const kind: 'domain' | 'ip' = info.resolvedFrom ? 'domain' : 'ip';
       addHistory({
         target: value,

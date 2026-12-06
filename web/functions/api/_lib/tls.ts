@@ -331,21 +331,87 @@ export async function tlsInfo(host: string, port = 443, options: TlsLookupOption
   }
 }
 
+interface CertSpotterIssuance {
+  id?: string;
+  dns_names?: string[];
+  issuer?: { friendly_name?: string; name?: string };
+  not_before?: string;
+  not_after?: string;
+}
+
+/** Cert Spotter (SSLMate) answers in well under a second and needs no key for light use. */
+async function fetchCertSpotter(domain: string, timeoutMs: number): Promise<CtEntry[]> {
+  const params = new URLSearchParams({ domain, include_subdomains: 'false' });
+  params.append('expand', 'dns_names');
+  params.append('expand', 'issuer');
+  let response: Response;
+  try {
+    response = await fetch(`https://api.certspotter.com/v1/issuances?${params.toString()}`, {
+      headers: { accept: 'application/json', 'user-agent': USER_AGENT },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+  } catch (error) {
+    if (isTimeoutError(error)) throw new Error('Cert Spotter timed out.');
+    throw new Error(errorMessage(error));
+  }
+  if (!response.ok) throw new Error(`Cert Spotter returned HTTP ${response.status}.`);
+  const text = await readCappedBytes(response, CRT_SH_MAX_BYTES).then((bytes) => new TextDecoder().decode(bytes));
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error('Cert Spotter returned an invalid JSON response.');
+  }
+  if (!Array.isArray(parsed)) throw new Error('Cert Spotter returned an unexpected JSON payload.');
+  const now = Date.now();
+  return (parsed as CertSpotterIssuance[])
+    .filter((row) => !row.not_after || Date.parse(row.not_after) > now)
+    .map((row) => {
+      const names = (row.dns_names ?? []).map((name) => name.toLowerCase());
+      const commonName = names.find((name) => name === domain) ?? names[0] ?? domain;
+      const issuerName = row.issuer?.name ?? '';
+      const issuer = (row.issuer?.friendly_name || /(?:^|,\s*)O=("?)([^,"]+)\1/.exec(issuerName)?.[2] || issuerName).trim();
+      const notBefore = row.not_before ? Date.parse(row.not_before) : NaN;
+      const notAfter = row.not_after ? Date.parse(row.not_after) : NaN;
+      return {
+        id: String(row.id ?? ''),
+        common_name: commonName,
+        names: names.slice(0, 20),
+        issuer,
+        not_before: Number.isFinite(notBefore) ? isoUtc(notBefore) : '',
+        not_after: Number.isFinite(notAfter) ? isoUtc(notAfter) : '',
+      };
+    });
+}
+
+async function fetchCrtShEntries(domain: string): Promise<CtEntry[]> {
+  const rows = await fetchCrtShRows(domain, 10000);
+  return rows.map((row) => ({
+    id: String(row.id ?? ''),
+    common_name: row.common_name ?? '',
+    names: certificateNames(row).slice(0, 20),
+    issuer: (/(?:^|,\s*)O=("?)([^,"]+)\1/.exec(row.issuer_name ?? '')?.[2] ?? row.issuer_name ?? '').trim(),
+    not_before: row.not_before ? isoUtc(parseCrtDate(row.not_before) ?? 0) : '',
+    not_after: row.not_after ? isoUtc(parseCrtDate(row.not_after) ?? 0) : '',
+  }));
+}
+
 /** Currently valid certificates logged in Certificate Transparency for a domain (newest first). */
 export async function ctLog(domain: string): Promise<CtLogResponse> {
-  const rows = await fetchCrtShRows(domain, 10000).catch((error: unknown) => {
-    throw new ApiError('upstream_error', `Certificate Transparency lookup failed: ${errorMessage(error)}`, 502);
-  });
-  const entries: CtEntry[] = rows
-    .map((row) => ({
-      id: String(row.id ?? ''),
-      common_name: row.common_name ?? '',
-      names: certificateNames(row).slice(0, 20),
-      issuer: (/(?:^|,\s*)O=("?)([^,"]+)\1/.exec(row.issuer_name ?? '')?.[2] ?? row.issuer_name ?? '').trim(),
-      not_before: row.not_before ? isoUtc(parseCrtDate(row.not_before) ?? 0) : '',
-      not_after: row.not_after ? isoUtc(parseCrtDate(row.not_after) ?? 0) : '',
-    }))
-    .sort((a, b) => b.not_before.localeCompare(a.not_before));
+  let entries: CtEntry[];
+  try {
+    entries = await fetchCertSpotter(domain.replace(/^\*\./, ''), 8000);
+  } catch (primary) {
+    // crt.sh is slow and often overloaded, so it is only the fallback.
+    entries = await fetchCrtShEntries(domain).catch((error: unknown) => {
+      throw new ApiError(
+        'upstream_error',
+        `Certificate Transparency lookup failed: ${errorMessage(primary)} ${errorMessage(error)}`.trim(),
+        502,
+      );
+    });
+  }
+  entries.sort((a, b) => b.not_before.localeCompare(a.not_before));
   const issuers: Record<string, number> = {};
   for (const entry of entries) issuers[entry.issuer] = (issuers[entry.issuer] ?? 0) + 1;
   return { ok: true, domain, total: entries.length, issuers, entries: entries.slice(0, 50) };

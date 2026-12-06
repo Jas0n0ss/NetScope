@@ -193,7 +193,7 @@ export function SslTool({ apiOnline }: { apiOnline: boolean }) {
           )}
           {ct.error && (
             <div className="p-4">
-              <ErrorState message={t(ct.error)} hint={t('crt.sh is often slow; try again in a minute.')} />
+              <ErrorState message={t(ct.error)} hint={t('Certificate Transparency sources can be slow; try again in a minute.')} />
             </div>
           )}
           {ct.data && (
@@ -220,7 +220,7 @@ export function SslTool({ apiOnline }: { apiOnline: boolean }) {
                         <td className="whitespace-nowrap px-2 py-1.5">{day(entry.not_after)}</td>
                         <td className="px-2 py-1.5">{entry.issuer}</td>
                         <td className="break-all px-2 py-1.5 text-muted">
-                          <a className="hover:text-acid" href={`https://crt.sh/?id=${entry.id}`} target="_blank" rel="noreferrer">
+                          <a className="hover:text-acid" href={`https://crt.sh/?q=${encodeURIComponent(entry.common_name || ct.data?.domain || '')}`} target="_blank" rel="noreferrer">
                             {entry.names.join(', ')}
                           </a>
                         </td>

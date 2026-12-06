@@ -1037,6 +1037,7 @@ const ZH: Record<string, string> = {
   "certificate transparency": "证书透明度",
   "cloud latency": "云延迟",
   "crt.sh is often slow; try again in a minute.": "crt.sh 经常较慢，请稍后再试。",
+  "Certificate Transparency sources can be slow; try again in a minute.": "证书透明度数据源偶尔较慢，请稍后再试。",
   "decode & verify": "解码与校验",
   "encoder": "编解码",
   "global probe": "全球探测",

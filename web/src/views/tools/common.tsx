@@ -9,14 +9,14 @@ export type ValueRow = { label: string; value: string; tone?: 'good' | 'warn' | 
 export function ValueList({ rows }: { rows: ValueRow[] }) {
   const t = useT();
   return (
-    <div className="divide-y divide-line border border-line">
+    <div className="divide-y divide-line overflow-hidden rounded-[12px] border border-line">
       {rows.map((row, index) => (
-        <div key={`${row.label}-${index}`} className="flex flex-col gap-1 bg-panel px-3.5 py-2 sm:flex-row sm:items-center sm:gap-4">
-          <span className="label shrink-0 sm:w-40">{t(row.label)}</span>
+        <div key={`${row.label}-${index}`} className="flex flex-col gap-1 bg-panel px-4 py-2.5 sm:flex-row sm:items-center sm:gap-4">
+          <span className="shrink-0 text-[13px] text-muted sm:w-40">{t(row.label)}</span>
           <span
             className={cn(
-              'min-w-0 flex-1 break-all font-mono text-[11.5px] text-ink',
-              row.tone === 'good' && 'text-acid',
+              'min-w-0 flex-1 break-all font-mono text-[12.5px] text-ink',
+              row.tone === 'good' && 'text-good',
               row.tone === 'warn' && 'text-amber',
               row.tone === 'bad' && 'text-danger',
             )}
@@ -71,13 +71,13 @@ export function Segmented<T extends string>({
 }) {
   const t = useT();
   return (
-    <div className="flex flex-wrap gap-1.5" role="group">
+    <div className="seg flex-wrap" role="group">
       {options.map((option) => (
         <button
           key={option.id}
           type="button"
           aria-pressed={value === option.id}
-          className={cn('chip', value === option.id && 'chip-active')}
+          className={cn('rounded-[7px] px-3 py-1 text-[13px] font-medium transition-all', value === option.id ? 'bg-seg text-ink shadow-[0_1px_3px_rgb(0_0_0/0.15)]' : 'text-muted hover:text-ink')}
           onClick={() => onChange(option.id)}
         >
           {t(option.label)}
@@ -90,8 +90,8 @@ export function Segmented<T extends string>({
 export function OutputBox({ label, value, children }: { label: string; value: string; children?: ReactNode }) {
   const t = useT();
   return (
-    <div className="border border-line bg-inset">
-      <div className="flex items-center justify-between border-b border-line px-3 py-1.5">
+    <div className="overflow-hidden rounded-[12px] bg-inset">
+      <div className="flex items-center justify-between border-b border-line px-3.5 py-2">
         <span className="label">{t(label)}</span>
         <div className="flex items-center gap-1">
           {children}
@@ -109,7 +109,7 @@ export function Warnings({ items }: { items: string[] }) {
   const t = useT();
   if (items.length === 0) return null;
   return (
-    <ul className="space-y-1 border border-amber/30 bg-amber/[0.05] px-3 py-2 text-[11.5px] text-amber">
+    <ul className="space-y-1 rounded-[12px] bg-amber/[0.1] px-3.5 py-2.5 text-[12.5px] text-amber">
       {items.map((item) => (
         <li key={item}>• {t(item)}</li>
       ))}

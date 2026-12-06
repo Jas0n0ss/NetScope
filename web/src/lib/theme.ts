@@ -27,7 +27,7 @@ const apply = (theme: Theme) => {
   document.documentElement.dataset.theme = resolved;
   document.documentElement.style.colorScheme = resolved;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', resolved === 'light' ? '#f3f4ef' : '#060708');
+  if (meta) meta.setAttribute('content', resolved === 'light' ? '#f2f2f7' : '#000000');
 };
 
 if (typeof document !== 'undefined') apply(current);

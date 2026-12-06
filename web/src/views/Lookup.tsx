@@ -69,7 +69,7 @@ export function Lookup() {
         kicker="intelligence"
         title="Address intelligence"
         right={
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-dim">
+          <span className="text-[11px] uppercase tracking-[0.04em] text-dim font-semibold">
             {t('geolocation · rdap registry')}
           </span>
         }
@@ -147,7 +147,7 @@ export function Lookup() {
                   <span className="flex h-12 w-16 items-center justify-center border border-line bg-raise/40 font-mono text-[15px] text-acid">
                     {geo.countryCode || '??'}
                   </span>
-                  <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-dim">
+                  <div className="text-[11px] uppercase tracking-[0.04em] text-dim font-semibold">
                     <p>{geo.type}</p>
                     <p className="mt-1">{geo.source}</p>
                   </div>
@@ -164,7 +164,7 @@ export function Lookup() {
                     href={`https://www.openstreetmap.org/?mlat=${geo.latitude}&mlon=${geo.longitude}#map=11/${geo.latitude}/${geo.longitude}`}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-acid/80 hover:text-acid"
+                    className="flex items-center gap-1 text-[11px] uppercase tracking-[0.04em] text-acid/80 hover:text-acid font-semibold"
                   >
                     <Globe2 size={11} /> open map
                   </a>
@@ -194,7 +194,7 @@ export function Lookup() {
               <Panel
                 label="registry"
                 title={rdap ? rdap.name : 'RDAP record'}
-                actions={rdap?.selfLink ? <a className="btn btn-ghost h-7 gap-1 px-2 py-0 text-[9px]" href={rdap.selfLink} target="_blank" rel="noreferrer">rdap <ExternalLink size={9} /></a> : undefined}
+                actions={rdap?.selfLink ? <a className="btn btn-ghost h-7 gap-1 px-2 py-0 text-[11px]" href={rdap.selfLink} target="_blank" rel="noreferrer">rdap <ExternalLink size={9} /></a> : undefined}
               >
                 {!rdap && (
                   <p className="font-mono text-[11px] leading-relaxed text-dim">
@@ -229,13 +229,13 @@ export function Lookup() {
                               <span className="label">{t(row.label)}</span>
                               <span className="text-right">
                                 <span className="block font-mono text-[11px] text-ink">{fmtDate(row.value)}</span>
-                                <span className="mt-0.5 block text-[10px] text-dim">{fmtDateTime(row.value)}</span>
+                                <span className="mt-0.5 block text-[11px] text-dim">{fmtDateTime(row.value)}</span>
                               </span>
                             </div>
                           ))}
                         {expiresIn !== null && (
                           <div className="pt-1">
-                            <div className="mb-1.5 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.1em]">
+                            <div className="mb-1.5 flex items-center justify-between text-[11px] uppercase tracking-[0.04em] font-semibold">
                               <span className="text-dim">{t('until expiry')}</span>
                               <span className={cn(expiresIn < 30 ? 'text-danger' : expiresIn < 90 ? 'text-amber' : 'text-acid')}>
                                 {t('{n} days', { n: expiresIn })}
@@ -243,7 +243,7 @@ export function Lookup() {
                             </div>
                             <div className="h-1 bg-line">
                               <div
-                                className={cn('h-1', expiresIn < 30 ? 'bg-danger' : expiresIn < 90 ? 'bg-amber' : 'bg-acid')}
+                                className={cn('h-1', expiresIn < 30 ? 'bg-danger' : expiresIn < 90 ? 'bg-amber' : 'bg-good')}
                                 style={{ width: `${Math.max(2, Math.min(100, (expiresIn / 365) * 100))}%` }}
                               />
                             </div>
@@ -347,7 +347,7 @@ export function Lookup() {
         <Panel>
           <div className="flex flex-col items-center gap-3 py-12 text-center">
             <Radar size={26} className="text-dim" />
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">{t('awaiting target')}</p>
+            <p className="text-[11px] uppercase tracking-[0.04em] text-muted font-semibold">{t('awaiting target')}</p>
             <p className="max-w-sm text-[12px] leading-relaxed text-dim">
               {t('Enter an address or domain above. Domains are resolved through DoH first, then the resulting address is geolocated and matched against RDAP.')}
             </p>

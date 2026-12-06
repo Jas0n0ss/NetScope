@@ -14,7 +14,7 @@ import { debugHttp } from './http';
 import { macVendor } from './mac';
 import { consumeUpload, downloadStream, MAX_DOWNLOAD_BYTES, parseBytes } from './speed';
 
-export const APP_VERSION = '2.2.0';
+export const APP_VERSION = '2.3.0';
 export const FEATURES = ['inspect', 'tls', 'dns', 'smtp', 'port', 'ip', 'http', 'speed', 'mac', 'ct'];
 
 function parsePort(raw: string | null, fallback: number): number {

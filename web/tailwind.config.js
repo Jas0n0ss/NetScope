@@ -14,20 +14,24 @@ export default {
         muted: 'rgb(var(--c-muted) / <alpha-value>)',
         dim: 'rgb(var(--c-dim) / <alpha-value>)',
         acid: 'rgb(var(--c-acid) / <alpha-value>)',
+        good: 'rgb(var(--c-good) / <alpha-value>)',
+        seg: 'rgb(var(--c-seg) / <alpha-value>)',
         teal: 'rgb(var(--c-teal) / <alpha-value>)',
         amber: 'rgb(var(--c-amber) / <alpha-value>)',
         danger: 'rgb(var(--c-danger) / <alpha-value>)',
         sky: 'rgb(var(--c-sky) / <alpha-value>)',
       },
       fontFamily: {
-        sans: ['Inter Variable', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
-        mono: ['JetBrains Mono Variable', 'JetBrains Mono', 'SFMono-Regular', 'Menlo', 'monospace'],
+        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', '"Helvetica Neue"', '"Inter Variable"', 'Inter', '"Segoe UI"', 'Roboto', 'sans-serif'],
+        mono: ['ui-monospace', '"SF Mono"', 'SFMono-Regular', '"JetBrains Mono Variable"', 'Menlo', 'Consolas', 'monospace'],
       },
       letterSpacing: {
-        micro: '0.18em',
+        micro: '0.04em',
       },
       boxShadow: {
-        glow: '0 0 0 1px rgb(var(--c-acid) / 0.25), 0 0 24px -8px rgb(var(--c-acid) / 0.35)',
+        glow: 'var(--shadow-float)',
+        card: 'var(--shadow-card)',
+        float: 'var(--shadow-float)',
         inset: 'inset 0 1px 0 rgb(var(--c-wash) / 0.03)',
       },
       keyframes: {

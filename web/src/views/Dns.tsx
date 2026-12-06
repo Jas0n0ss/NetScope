@@ -89,7 +89,7 @@ export function Dns() {
       <SectionTitle
         kicker="resolver"
         title="DNS over HTTPS"
-        right={<span className="font-mono text-[10px] uppercase tracking-[0.14em] text-dim">{t('encrypted · no logs')}</span>}
+        right={<span className="text-[11px] uppercase tracking-[0.04em] text-dim font-semibold">{t('encrypted · no logs')}</span>}
       />
 
       <Panel ticked label="query" title="Resolve records">
@@ -235,14 +235,14 @@ export function Dns() {
                   </thead>
                   <tbody>
                     {result.answers.map((answer, index) => (
-                      <tr key={`${answer.data}-${index}`} className="group hover:bg-white/[0.02]">
+                      <tr key={`${answer.data}-${index}`} className="group hover:bg-ink/[0.04]">
                         <td>
                           <Badge tone={typeTone(answer.typeName)}>{answer.typeName}</Badge>
                         </td>
                         <td className="text-right font-mono text-[11px] tabular-nums text-dim">{answer.ttl ?? '—'}</td>
                         <td>
                           <span className="block break-all font-mono text-[11.5px] text-ink">{answer.data}</span>
-                          <span className="mt-0.5 block break-all font-mono text-[10px] text-dim">{answer.name}</span>
+                          <span className="mt-0.5 block break-all font-mono text-[11px] text-dim">{answer.name}</span>
                         </td>
                         <td>
                           <CopyButton value={answer.data} label="" className="opacity-0 group-hover:opacity-100" />
@@ -254,7 +254,7 @@ export function Dns() {
               </div>
             ) : (
               <div className="mt-4 border border-line px-4 py-6 text-center">
-                <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">{t('no records returned')}</p>
+                <p className="text-[11px] uppercase tracking-[0.04em] text-muted font-semibold">{t('no records returned')}</p>
                 <p className="mt-1.5 text-[11.5px] text-dim">
                   {result.statusText === 'NXDOMAIN'
                     ? t('The name does not exist in this zone.')
@@ -268,7 +268,7 @@ export function Dns() {
                 <p className="label mb-2">{t('authority section')}</p>
                 <div className="space-y-1 border border-line bg-inset p-3">
                   {result.authority.map((answer, index) => (
-                    <p key={index} className="break-all font-mono text-[10.5px] text-dim">
+                    <p key={index} className="break-all font-mono text-[11.5px] text-dim">
                       <span className="text-muted">{answer.typeName}</span> {answer.data}
                     </p>
                   ))}
@@ -304,11 +304,11 @@ export function Dns() {
         <Panel>
           <div className="flex flex-col items-center gap-3 py-12 text-center">
             <Network size={26} className="text-dim" />
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">{t('resolver idle')}</p>
+            <p className="text-[11px] uppercase tracking-[0.04em] text-muted font-semibold">{t('resolver idle')}</p>
             <p className="max-w-md text-[12px] leading-relaxed text-dim">
               {t('Eleven record types are available over Cloudflare or Google DoH. The dig transcript is reconstructed locally — no shell, no server.')}
             </p>
-            <div className="mt-2 flex items-center gap-2 font-mono text-[10px] text-dim">
+            <div className="mt-2 flex items-center gap-2 font-mono text-[11px] text-dim">
               <TerminalIcon size={11} />
               {t('try')} <button className="text-acid" onClick={() => { setName('example.com'); void run('example.com', 'A'); }}>example.com</button>
             </div>
@@ -351,7 +351,7 @@ function ComparisonPanel({ rows, type, onClose }: { rows: ResolverComparison[]; 
       <div className="overflow-x-auto">
         <table className="w-full min-w-[560px] text-left font-mono text-[11.5px]">
           <thead>
-            <tr className="border-b border-line text-[9.5px] uppercase tracking-[0.14em] text-dim">
+            <tr className="border-b border-line text-[11px] uppercase tracking-[0.04em] text-dim font-semibold">
               <th className="px-4 py-2 font-normal">{t('resolver')}</th>
               <th className="px-4 py-2 font-normal">{t('status')}</th>
               <th className="px-4 py-2 font-normal">{t('latency')}</th>

@@ -30,10 +30,10 @@ export function Panel({
   return (
     <section className={cn('panel', ticked && 'ticked', className)}>
       {(label || title || actions) && (
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
+        <header className="flex flex-wrap items-center justify-between gap-3 px-5 pb-1 pt-4">
           <div className="min-w-0">
             {label && <p className="label">{t(label)}</p>}
-            {title && <div className="mt-1 truncate text-[13px] font-medium text-ink">{typeof title === 'string' ? t(title) : title}</div>}
+            {title && <div className="mt-0.5 truncate text-[17px] font-semibold tracking-[-0.02em] text-ink">{typeof title === 'string' ? t(title) : title}</div>}
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {meta}
@@ -41,7 +41,7 @@ export function Panel({
           </div>
         </header>
       )}
-      <div className={cn(!flush && 'p-4', bodyClassName)}>{children}</div>
+      <div className={cn(!flush && 'p-5', bodyClassName)}>{children}</div>
     </section>
   );
 }
@@ -49,10 +49,10 @@ export function Panel({
 export function SectionTitle({ kicker, title, right }: { kicker?: string; title: string; right?: ReactNode }) {
   const t = useT();
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3">
+    <div className="mb-6 mt-2 flex flex-wrap items-end justify-between gap-3">
       <div>
-        {kicker && <p className="label mb-1.5">{t(kicker)}</p>}
-        <h2 className="text-[19px] leading-none text-ink">{t(title)}</h2>
+        {kicker && <p className="label mb-1">{t(kicker)}</p>}
+        <h2 className="text-[28px] font-bold leading-tight tracking-[-0.025em] text-ink sm:text-[34px]">{t(title)}</h2>
       </div>
       {right && <div className="hidden sm:block">{right}</div>}
     </div>
@@ -63,11 +63,20 @@ export function SectionTitle({ kicker, title, right }: { kicker?: string; title:
 
 export type Tone = 'good' | 'warn' | 'bad' | 'info' | 'mute';
 
+// Spelled out in full so Tailwind keeps these component classes in the build.
+const BADGE_TONE: Record<Tone, string> = {
+  good: 'badge-good',
+  warn: 'badge-warn',
+  bad: 'badge-bad',
+  info: 'badge-info',
+  mute: 'badge-mute',
+};
+
 export function Badge({ tone = 'mute', children, dot = false }: { tone?: Tone; children: ReactNode; dot?: boolean }) {
   const t = useT();
   return (
-    <span className={cn('badge', `badge-${tone}`)}>
-      {dot && <span className={cn('led', tone === 'good' && 'bg-acid', tone === 'warn' && 'bg-amber', tone === 'bad' && 'bg-danger', tone === 'info' && 'bg-sky', tone === 'mute' && 'bg-dim')} />}
+    <span className={cn('badge', BADGE_TONE[tone])}>
+      {dot && <span className={cn('led', tone === 'good' && 'bg-good', tone === 'warn' && 'bg-amber', tone === 'bad' && 'bg-danger', tone === 'info' && 'bg-sky', tone === 'mute' && 'bg-dim')} />}
       {typeof children === 'string' ? t(children) : children}
     </span>
   );
@@ -75,7 +84,7 @@ export function Badge({ tone = 'mute', children, dot = false }: { tone?: Tone; c
 
 export function StatusDot({ status }: { status: 'pass' | 'warn' | 'fail' | 'idle' }) {
   const tone =
-    status === 'pass' ? 'bg-acid shadow-[0_0_8px_rgb(var(--c-acid)/0.8)]' : status === 'warn' ? 'bg-amber' : status === 'fail' ? 'bg-danger' : 'bg-dim';
+    status === 'pass' ? 'bg-good' : status === 'warn' ? 'bg-amber' : status === 'fail' ? 'bg-danger' : 'bg-dim';
   return <span className={cn('led', tone)} />;
 }
 
@@ -91,7 +100,7 @@ export function CopyButton({ value, label = 'Copy', className }: { value: string
   return (
     <button
       type="button"
-      className={cn('btn-quiet btn h-7 gap-1.5 border-transparent px-2 py-0 text-[9px]', done && 'text-acid', className)}
+      className={cn('btn-quiet btn h-7 gap-1 px-2.5 py-0 text-[12px]', done && 'text-good', className)}
       onClick={async () => {
         const ok = await copyText(value);
         setDone(ok);
@@ -100,7 +109,7 @@ export function CopyButton({ value, label = 'Copy', className }: { value: string
       }}
       aria-label={`${t(label)}: ${value}`}
     >
-      {done ? <Check size={11} /> : <Copy size={11} />}
+      {done ? <Check size={13} /> : <Copy size={13} />}
       {done ? t('Copied') : t(label)}
     </button>
   );
@@ -132,8 +141,8 @@ export function KVGrid({
             className={cn(
               'kv-value',
               stacked && 'text-left',
-              !row.mono && 'font-sans text-[12px]',
-              row.emphasis && 'text-acid',
+              !row.mono && 'font-sans text-[13px]',
+              row.emphasis && 'font-semibold text-acid',
             )}
           >
             {row.value ?? '—'}
@@ -181,7 +190,7 @@ export function Sparkline({
         </linearGradient>
       </defs>
       <polygon points={`0,${height} ${d} ${width},${height}`} fill="url(#spark-fill)" />
-      <polyline points={d} fill="none" stroke="rgb(var(--c-acid))" strokeWidth="1.4" strokeLinejoin="round" />
+      <polyline points={d} fill="none" stroke="rgb(var(--c-acid))" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
       <circle cx={last[0]} cy={last[1]} r="2.6" fill="rgb(var(--c-acid))" />
     </svg>
   );
@@ -192,7 +201,7 @@ export function Sparkline({
 export function GeoPlot({ lat, lon, className }: { lat: number; lon: number; className?: string }) {
   return (
     <div
-      className={cn('relative overflow-hidden border border-line bg-inset', className)}
+      className={cn('relative overflow-hidden rounded-[14px] bg-inset', className)}
       style={{
         backgroundImage:
           'linear-gradient(to right, rgb(var(--c-grid) / 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgb(var(--c-grid) / 0.06) 1px, transparent 1px)',
@@ -204,10 +213,10 @@ export function GeoPlot({ lat, lon, className }: { lat: number; lon: number; cla
       <span className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center">
         <span className="absolute h-8 w-8 rounded-full border border-acid/30" />
         <span className="absolute h-14 w-14 rounded-full border border-acid/15" />
-        <span className="h-1.5 w-1.5 bg-acid shadow-[0_0_10px_rgb(var(--c-acid)/0.9)]" />
+        <span className="h-3 w-3 rounded-full border-2 border-white bg-acid shadow-[0_1px_4px_rgb(0_0_0/0.3)]" />
       </span>
-      <div className="absolute bottom-0 left-0 flex w-full items-center justify-between px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em]">
-        <span className="text-muted">
+      <div className="absolute bottom-0 left-0 flex w-full items-center justify-between px-3 py-2 text-[11px]">
+        <span className="font-mono text-muted">
           {lat.toFixed(3)} / {lon.toFixed(3)}
         </span>
         <span className="text-dim">wgs84 · schematic</span>
@@ -217,16 +226,16 @@ export function GeoPlot({ lat, lon, className }: { lat: number; lon: number; cla
 }
 
 export function Gauge({ score, grade, size = 132 }: { score: number; grade: string; size?: number }) {
-  const stroke = 3;
-  const radius = size / 2 - 6;
+  const stroke = 8;
+  const radius = size / 2 - 8;
   const circumference = 2 * Math.PI * radius;
   const clamped = Math.max(0, Math.min(100, score));
-  const tone = clamped >= 80 ? 'rgb(var(--c-acid))' : clamped >= 55 ? 'rgb(var(--c-amber))' : 'rgb(var(--c-danger))';
+  const tone = clamped >= 80 ? 'rgb(var(--c-good))' : clamped >= 55 ? 'rgb(var(--c-amber))' : 'rgb(var(--c-danger))';
 
   return (
     <div className="relative" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
-        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="rgb(var(--c-line))" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="rgb(var(--c-ink) / 0.08)" strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -236,12 +245,12 @@ export function Gauge({ score, grade, size = 132 }: { score: number; grade: stri
           strokeWidth={stroke}
           strokeDasharray={`${(clamped / 100) * circumference} ${circumference}`}
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
-          strokeLinecap="butt"
+          strokeLinecap="round"
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-mono text-[26px] leading-none text-ink">{clamped}</span>
-        <span className="label mt-1.5">grade {grade}</span>
+        <span className="text-[30px] font-bold leading-none tracking-[-0.03em] text-ink tabular">{clamped}</span>
+        <span className="mt-1 text-[12px] font-medium text-dim">Grade {grade}</span>
       </div>
     </div>
   );
@@ -262,19 +271,19 @@ export function Terminal({
 }) {
   const t = useT();
   return (
-    <div className="border border-line bg-inset">
-      <div className="flex items-center justify-between border-b border-line px-3 py-2">
+    <div className="overflow-hidden rounded-[14px] bg-[rgb(var(--term-bg))] shadow-[inset_0_0_0_0.5px_rgb(var(--c-ink)/0.1)]">
+      <div className="flex items-center justify-between border-b border-line/70 px-3.5 py-2.5">
         <div className="flex items-center gap-2">
           <span className="flex gap-1.5" aria-hidden>
-            <span className="h-2 w-2 rounded-full bg-danger/70" />
-            <span className="h-2 w-2 rounded-full bg-amber/70" />
-            <span className="h-2 w-2 rounded-full bg-acid/70" />
+            <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
+            <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
+            <span className="h-3 w-3 rounded-full bg-[#28c840]" />
           </span>
-          <span className="label ml-1">{t(title)}</span>
+          <span className="ml-1.5 text-[12px] font-medium text-dim first-letter:uppercase">{t(title)}</span>
         </div>
         <div className="flex items-center gap-1">{actions}</div>
       </div>
-      <pre tabIndex={0} className="terminal whitespace-pre text-[10.5px] sm:text-[12px] !border-0" style={{ maxHeight }}>
+      <pre tabIndex={0} className="terminal whitespace-pre !rounded-none text-[11px] sm:text-[12px]" style={{ maxHeight }}>
         {content}
       </pre>
     </div>
@@ -284,16 +293,15 @@ export function Terminal({
 /* ------------------------------ states -------------------------------- */
 
 export function Spinner({ className }: { className?: string }) {
-  return <Loader2 size={14} className={cn('animate-spin text-acid', className)} />;
+  return <Loader2 size={15} className={cn('animate-spin text-acid', className)} />;
 }
 
 export function Busy({ label = 'Querying' }: { label?: string }) {
   const t = useT();
   return (
-    <div className="flex items-center gap-2.5 py-10 font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
-      <Spinner />
-      {t(label)}
-      <span className="inline-block h-3 w-1.5 animate-pulseDot bg-acid" />
+    <div className="flex items-center justify-center gap-2.5 py-10 text-[13px] text-dim">
+      <Spinner className="text-dim" />
+      {t(label)}…
     </div>
   );
 }
@@ -301,11 +309,11 @@ export function Busy({ label = 'Querying' }: { label?: string }) {
 export function ErrorState({ message, hint }: { message: string; hint?: string }) {
   const t = useT();
   return (
-    <div className="flex items-start gap-3 border border-danger/25 bg-danger/[0.06] px-4 py-3">
-      <TriangleAlert size={15} className="mt-0.5 shrink-0 text-danger" />
+    <div className="flex items-start gap-3 rounded-[14px] bg-danger/[0.08] px-4 py-3">
+      <TriangleAlert size={17} className="mt-0.5 shrink-0 text-danger" />
       <div>
-        <p className="font-mono text-[12px] text-danger">{t(message)}</p>
-        {hint && <p className="mt-1 text-[11px] text-muted">{t(hint)}</p>}
+        <p className="text-[13px] font-medium text-danger">{t(message)}</p>
+        {hint && <p className="mt-1 text-[12px] text-muted">{t(hint)}</p>}
       </div>
     </div>
   );
@@ -316,8 +324,8 @@ export function EmptyState({ title, body, icon }: { title: string; body?: string
   return (
     <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
       {icon && <div className="text-dim">{icon}</div>}
-      <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">{t(title)}</p>
-      {body && <p className="max-w-sm text-[12px] leading-relaxed text-dim">{t(body)}</p>}
+      <p className="text-[15px] font-semibold text-ink first-letter:uppercase">{t(title)}</p>
+      {body && <p className="max-w-sm text-[13px] leading-relaxed text-dim">{t(body)}</p>}
     </div>
   );
 }
@@ -330,10 +338,10 @@ export function InlineLink({ href, children }: { href: string; children: ReactNo
       href={href}
       target="_blank"
       rel="noreferrer noopener"
-      className="inline-flex items-center gap-1 font-mono text-[11px] text-acid/90 underline decoration-acid/30 underline-offset-2 hover:text-acid"
+      className="inline-flex items-center gap-0.5 text-[13px] text-acid hover:underline"
     >
       {children}
-      <ChevronRight size={11} />
+      <ChevronRight size={13} />
     </a>
   );
 }

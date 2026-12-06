@@ -51,15 +51,15 @@ export function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-start justify-center bg-black/70 px-4 pt-[14vh] backdrop-blur-sm"
+      className="animate-fade fixed inset-0 z-[70] flex items-start justify-center bg-black/30 px-4 pt-[14vh]"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={t('Command palette')}
     >
-      <div className="w-full max-w-[560px] border border-edge bg-panel shadow-2xl" onClick={(event) => event.stopPropagation()}>
-        <div className="flex items-center gap-3 border-b border-line px-4 py-3">
-          <Search size={15} className="text-acid" />
+      <div className="glass animate-sheet w-full max-w-[600px] overflow-hidden rounded-[18px] shadow-float" onClick={(event) => event.stopPropagation()}>
+        <div className="flex items-center gap-3 border-b border-line/70 px-4 py-3.5">
+          <Search size={18} className="text-dim" />
           <input
             ref={inputRef}
             role="combobox"
@@ -88,9 +88,9 @@ export function CommandPalette({
               }
             }}
             placeholder={t('Jump to a tool or run an action…')}
-            className="flex-1 bg-transparent font-mono text-[13px] text-ink placeholder:text-dim/80 focus:outline-none"
+            className="flex-1 bg-transparent text-[17px] text-ink placeholder:text-dim/80 focus:outline-none"
           />
-          <kbd className="border border-edge px-1.5 py-0.5 font-mono text-[9px] text-dim">esc</kbd>
+          <kbd className="rounded-[5px] bg-ink/[0.07] px-1.5 py-0.5 text-[11px] text-dim">esc</kbd>
         </div>
 
         <ul id="palette-list" role="listbox" className="max-h-[64vh] overflow-y-auto p-1.5">
@@ -110,24 +110,24 @@ export function CommandPalette({
                     onClose();
                   }}
                   className={cn(
-                    'flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors',
-                    itemIndex === index ? 'bg-acid/[0.08] text-ink' : 'text-muted hover:bg-white/[0.03]',
+                    'flex w-full items-center gap-3 rounded-[10px] px-3 py-2 text-left transition-colors',
+                    itemIndex === index ? 'bg-acid text-white' : 'text-ink',
                   )}
                 >
-                  {Icon ? <Icon size={14} className="text-dim" /> : <Terminal size={14} className="text-dim" />}
+                  {Icon ? <Icon size={16} className={itemIndex === index ? 'text-white' : 'text-acid'} /> : <Terminal size={16} className={itemIndex === index ? 'text-white' : 'text-acid'} />}
                   <span className="flex-1">
-                    <span className="block font-mono text-[11px] uppercase tracking-[0.1em]">{item.label}</span>
-                    {'hint' in item && item.hint && <span className="mt-0.5 block text-[11px] normal-case tracking-normal text-dim">{item.hint}</span>}
+                    <span className="block text-[14px] font-medium">{item.label}</span>
+                    {'hint' in item && item.hint && <span className={cn('mt-0.5 block text-[12px]', itemIndex === index ? 'text-white/75' : 'text-dim')}>{item.hint}</span>}
                   </span>
-                  {itemIndex === index && <CornerDownLeft size={12} className="text-acid" />}
+                  {itemIndex === index && <CornerDownLeft size={13} className="text-white/80" />}
                 </button>
               </li>
             );
           })}
-          {!results.length && <li className="px-3 py-6 text-center font-mono text-[11px] text-dim">{t('no matches')}</li>}
+          {!results.length && <li className="px-3 py-6 text-center text-[13px] text-dim">{t('no matches')}</li>}
         </ul>
 
-        <div className="flex items-center justify-between border-t border-line px-4 py-2 font-mono text-[9px] uppercase tracking-[0.14em] text-dim">
+        <div className="flex items-center justify-between border-t border-line/70 px-4 py-2 text-[11px] text-dim">
           <span>{t('↑↓ navigate · ↵ run')}</span>
           <span>{t('{n} entries', { n: results.length })}</span>
         </div>

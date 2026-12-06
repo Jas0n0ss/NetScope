@@ -44,28 +44,24 @@ export function Toaster() {
         <div
           key={item.id}
           className={cn(
-            'pointer-events-auto flex items-start gap-2.5 border bg-panel/95 px-3 py-2.5 shadow-lg backdrop-blur',
-            item.tone === 'good' && 'border-acid/40',
-            item.tone === 'warn' && 'border-amber/40',
-            item.tone === 'bad' && 'border-danger/40',
-            item.tone === 'info' && 'border-edge',
+            'glass animate-sheet pointer-events-auto flex items-start gap-2.5 rounded-[14px] px-3.5 py-3 shadow-float',
           )}
         >
           {item.tone === 'good' ? (
-            <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-acid" />
+            <CheckCircle2 size={16} className="shrink-0 text-good" />
           ) : item.tone === 'warn' ? (
-            <AlertTriangle size={14} className="mt-0.5 shrink-0 text-amber" />
+            <AlertTriangle size={16} className="shrink-0 text-amber" />
           ) : item.tone === 'bad' ? (
-            <AlertTriangle size={14} className="mt-0.5 shrink-0 text-danger" />
+            <AlertTriangle size={16} className="shrink-0 text-danger" />
           ) : (
-            <Info size={14} className="mt-0.5 shrink-0 text-sky" />
+            <Info size={16} className="shrink-0 text-sky" />
           )}
           <div className="flex-1">
-            <p className="font-mono text-[11px] leading-relaxed text-ink">{item.message}</p>
+            <p className="text-[13px] leading-snug text-ink">{item.message}</p>
             {item.action && (
               <button
                 type="button"
-                className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-acid hover:underline"
+                className="mt-1.5 text-[13px] font-semibold text-acid hover:underline"
                 onClick={() => {
                   item.action?.run();
                   setItems((current) => current.filter((entry) => entry.id !== item.id));
@@ -81,7 +77,7 @@ export function Toaster() {
             onClick={() => setItems((current) => current.filter((entry) => entry.id !== item.id))}
             aria-label={t('Dismiss')}
           >
-            <X size={12} />
+            <X size={14} />
           </button>
         </div>
       ))}

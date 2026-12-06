@@ -20,8 +20,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         display_override: ['window-controls-overlay', 'standalone'],
-        background_color: '#060708',
-        theme_color: '#060708',
+        background_color: '#000000',
+        theme_color: '#000000',
         categories: ['utilities', 'developer', 'productivity'],
         icons: [
           { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' },

@@ -44,33 +44,33 @@ export function SettingsDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm"
+      className="animate-fade fixed inset-0 z-[70] flex items-center justify-center bg-black/35 px-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={t('Settings')}
     >
-      <div className="w-full max-w-[520px] border border-edge bg-panel" onClick={(event) => event.stopPropagation()}>
-        <div className="flex items-center justify-between border-b border-line px-4 py-3">
+      <div className="animate-sheet max-h-[90vh] w-full max-w-[540px] overflow-y-auto rounded-[20px] bg-panel shadow-float" onClick={(event) => event.stopPropagation()}>
+        <div className="flex items-center justify-between px-5 pb-1 pt-5">
           <div>
             <p className="label">{t('configuration')}</p>
-            <h2 className="mt-1 text-[14px] text-ink">{t('Settings')}</h2>
+            <h2 className="mt-0.5 text-[22px] font-bold text-ink">{t('Settings')}</h2>
           </div>
           <button type="button" className="icon-btn" onClick={onClose} aria-label={t('Close settings')}>
             <X size={15} />
           </button>
         </div>
 
-        <div className="space-y-5 p-4">
+        <div className="space-y-5 p-5">
           <section>
             <div className="mb-2 flex items-center gap-2">
-              <Server size={13} className="text-acid" />
-              <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink">{t('Inspector API')}</h3>
+              <Server size={16} className="text-acid" />
+              <h3 className="text-[15px] font-semibold text-ink">{t('Inspector API')}</h3>
               <Badge tone={apiOnline ? 'good' : 'mute'} dot>
                 {apiOnline ? t('online') : t('not configured')}
               </Badge>
             </div>
-            <p className="mb-2 text-[11.5px] leading-relaxed text-muted">
+            <p className="mb-2 text-[13px] leading-relaxed text-muted">
               {t('Website inspection, SMTP probes and TCP port checks run on the NetScope API. Leave empty to use this origin (/api); set an absolute URL to point at another instance. Everything else runs entirely in this browser.')}
             </p>
             <div className="flex gap-2">
@@ -104,10 +104,10 @@ export function SettingsDialog({
 
           <section>
             <div className="mb-2 flex items-center gap-2">
-              <Database size={13} className="text-acid" />
-              <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink">{t('Local data')}</h3>
+              <Database size={16} className="text-acid" />
+              <h3 className="text-[15px] font-semibold text-ink">{t('Local data')}</h3>
             </div>
-            <p className="mb-2 text-[11.5px] leading-relaxed text-muted">
+            <p className="mb-2 text-[13px] leading-relaxed text-muted">
               {t('Lookups and DNS history live in localStorage on this device only. Nothing is uploaded.')}
             </p>
             <button
@@ -126,21 +126,21 @@ export function SettingsDialog({
 
           <section>
             <div className="mb-2 flex items-center gap-2">
-              <Languages size={13} className="text-acid" />
-              <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink">{t('Locale preferences')}</h3>
+              <Languages size={16} className="text-acid" />
+              <h3 className="text-[15px] font-semibold text-ink">{t('Locale preferences')}</h3>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <p className="label mb-1.5">{t('Language')}</p>
-                <div className="grid grid-cols-2 gap-px bg-line">
+                <div className="seg grid w-full grid-cols-2">
                   {([['zh', '中文'], ['en', 'English']] as const).map(([code, label]) => (
                     <button
                       key={code}
                       type="button"
                       onClick={() => setLang(code)}
                       className={cn(
-                        'px-3 py-2 font-mono text-[11px] transition-colors',
-                        lang === code ? 'bg-acid/10 text-acid' : 'bg-panel text-muted hover:text-ink',
+                        'rounded-[7px] px-3 py-1.5 text-[13px] font-medium transition-all',
+                        lang === code ? 'bg-seg text-ink shadow-[0_1px_3px_rgb(0_0_0/0.15)]' : 'text-muted hover:text-ink',
                       )}
                       aria-pressed={lang === code}
                     >
@@ -151,15 +151,15 @@ export function SettingsDialog({
               </div>
               <div>
                 <p className="label mb-1.5">{t('Theme')}</p>
-                <div className="grid grid-cols-3 gap-px bg-line">
+                <div className="seg grid w-full grid-cols-3">
                   {([['system', 'System', Monitor], ['dark', 'Dark', Moon], ['light', 'Light', Sun]] as const).map(([code, label, Icon]) => (
                     <button
                       key={code}
                       type="button"
                       onClick={() => setTheme(code)}
                       className={cn(
-                        'flex items-center justify-center gap-1 whitespace-nowrap px-2 py-2 font-mono text-[10.5px] transition-colors',
-                        theme === code ? 'bg-acid/10 text-acid' : 'bg-panel text-muted hover:text-ink',
+                        'flex items-center justify-center gap-1 whitespace-nowrap rounded-[7px] px-2 py-1.5 text-[13px] font-medium transition-all',
+                        theme === code ? 'bg-seg text-ink shadow-[0_1px_3px_rgb(0_0_0/0.15)]' : 'text-muted hover:text-ink',
                       )}
                       aria-pressed={theme === code}
                     >
@@ -173,18 +173,18 @@ export function SettingsDialog({
 
           <div className="rule" />
 
-          <section className="flex items-start gap-2.5 border border-line bg-raise/30 p-3">
-            <ShieldCheck size={15} className="mt-0.5 shrink-0 text-acid" />
+          <section className="flex items-start gap-3 rounded-[14px] bg-ink/[0.04] p-3.5">
+            <ShieldCheck size={18} className="mt-0.5 shrink-0 text-good" />
             <div>
-              <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink">{t('Privacy model')}</h3>
-              <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
+              <h3 className="text-[15px] font-semibold text-ink">{t('Privacy model')}</h3>
+              <p className="mt-1 text-[13px] leading-relaxed text-muted">
                 {t('No analytics, no cookies, no server-side logging. DNS queries go straight to Cloudflare or Google over DoH; geolocation uses public IP databases.')}
               </p>
             </div>
           </section>
         </div>
 
-        <div className="flex items-center justify-between border-t border-line px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.14em] text-dim">
+        <div className="flex items-center justify-between border-t border-line px-5 py-3 text-[11px] text-dim">
           <span>netscope v{__APP_VERSION__}</span>
           <span>{t('local-first')}</span>
         </div>

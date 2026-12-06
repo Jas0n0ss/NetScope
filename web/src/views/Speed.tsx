@@ -70,7 +70,7 @@ function SpeedTest({ apiOnline }: { apiOnline: boolean }) {
           </div>
         ))}
       </div>
-      {running && progress && <p className="mt-2 font-mono text-[10.5px] text-dim">{t('Measuring {phase}…', { phase: t(progress.phase) })}</p>}
+      {running && progress && <p className="mt-2 font-mono text-[11.5px] text-dim">{t('Measuring {phase}…', { phase: t(progress.phase) })}</p>}
       {error && (
         <div className="mt-3">
           <ErrorState message={t(error)} />
@@ -169,7 +169,7 @@ function CloudLatency() {
             <div key={cloud.id} className="bg-panel px-3 py-2.5">
               <p className="label">{t(cloud.name)}</p>
               <p className="mt-1 font-mono text-[16px] text-ink">{top ? `${top.ms} ms` : '—'}</p>
-              <p className="truncate font-mono text-[10px] text-dim">{top ? `${top.region.name} · ${t(top.region.location)}` : ''}</p>
+              <p className="truncate font-mono text-[11px] text-dim">{top ? `${top.region.name} · ${t(top.region.location)}` : ''}</p>
             </div>
           ))}
         </div>
@@ -198,13 +198,13 @@ function CloudLatency() {
                     <span
                       className={cn(
                         'absolute inset-y-1 left-0 opacity-20',
-                        tone === 'good' && 'bg-acid',
+                        tone === 'good' && 'bg-good',
                         tone === 'warn' && 'bg-amber',
                         tone === 'bad' && 'bg-danger',
                       )}
                       style={{ width: `${width}%` }}
                     />
-                    <span className={cn('relative', tone === 'good' && 'text-acid', tone === 'warn' && 'text-amber', tone === 'bad' && 'text-danger')}>
+                    <span className={cn('relative', tone === 'good' && 'text-good', tone === 'warn' && 'text-amber', tone === 'bad' && 'text-danger')}>
                       {sample ? (sample.ms !== null ? `${sample.ms} ms` : t(sample.error ?? 'failed')) : running ? '…' : '—'}
                     </span>
                   </td>
@@ -314,9 +314,9 @@ function GlobalProbe() {
                 {rows.map((row) => (
                   <tr key={row.node.id} className="border-t border-line align-top">
                     <td className="whitespace-nowrap px-3 py-1.5">
-                      <span className="mr-1.5 font-mono text-[10px] uppercase text-dim">{row.node.country_code}</span>
+                      <span className="mr-1.5 text-[11px] uppercase text-dim tracking-[0.04em] font-semibold">{row.node.country_code}</span>
                       {row.node.city}
-                      <span className="ml-1.5 text-[10px] text-dim">{row.node.network}</span>
+                      <span className="ml-1.5 text-[11px] text-dim">{row.node.network}</span>
                     </td>
                     <td className={cn('break-all px-2 py-1.5 font-mono text-[11px]', row.state === 'fail' && 'text-danger', row.state === 'pending' && 'text-dim')}>
                       {row.state === 'pending' ? '…' : t(row.summary)}
@@ -434,7 +434,7 @@ export function Speed({ apiOnline }: { apiOnline: boolean }) {
   const t = useT();
   return (
     <div className="space-y-4">
-      <SectionTitle kicker="performance" title="Speed and reachability" right={<span className="font-mono text-[10px] uppercase tracking-[0.14em] text-dim">{t('{n} cloud regions', { n: REGIONS.length })}</span>} />
+      <SectionTitle kicker="performance" title="Speed and reachability" right={<span className="text-[11px] uppercase tracking-[0.04em] text-dim font-semibold">{t('{n} cloud regions', { n: REGIONS.length })}</span>} />
       <SpeedTest apiOnline={apiOnline} />
       <CloudLatency />
       <GlobalProbe />

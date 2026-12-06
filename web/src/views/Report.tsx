@@ -51,7 +51,7 @@ export function Report({ apiOnline }: { apiOnline: boolean }) {
       <SectionTitle
         kicker="audit"
         title="Domain health report"
-        right={<span className="font-mono text-[10px] uppercase tracking-[0.14em] text-dim">{t('dns · registry · email · web')}</span>}
+        right={<span className="text-[11px] uppercase tracking-[0.04em] text-dim font-semibold">{t('dns · registry · email · web')}</span>}
       />
 
       <Panel ticked label="target" title="Audit a domain" className="no-print">
@@ -164,12 +164,12 @@ export function Report({ apiOnline }: { apiOnline: boolean }) {
                       <span className="text-[24px] leading-none text-ink">{section.score ?? '—'}</span>
                       <Badge tone={tone(section.score)}>{section.grade}</Badge>
                     </p>
-                    {section.note && <p className="mt-1.5 text-[10.5px] text-dim">{t(section.note)}</p>}
+                    {section.note && <p className="mt-1.5 text-[11.5px] text-dim">{t(section.note)}</p>}
                   </div>
                 ))}
               </div>
             </div>
-            <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.12em] text-dim">
+            <p className="mt-4 text-[11px] uppercase tracking-[0.04em] text-dim font-semibold">
               {t('generated')} {new Date(report.generatedAt).toLocaleString()} · {report.elapsedMs} ms
             </p>
           </Panel>
@@ -196,7 +196,7 @@ export function Report({ apiOnline }: { apiOnline: boolean }) {
               <div className="border-t border-line">
                 <button
                   type="button"
-                  className="no-print w-full px-4 py-2.5 text-left font-mono text-[10px] uppercase tracking-[0.14em] text-dim hover:text-ink"
+                  className="no-print w-full px-4 py-2.5 text-left text-[11px] uppercase tracking-[0.04em] text-dim hover:text-ink font-semibold"
                   aria-expanded={showPassed}
                   onClick={() => setShowPassed((open) => !open)}
                 >
@@ -253,7 +253,7 @@ export function Report({ apiOnline }: { apiOnline: boolean }) {
                   onClick={() => goTo(card.view, card.params)}
                 >
                   <Icon size={16} className="text-dim group-hover:text-acid" />
-                  <span className="flex-1 font-mono text-[10.5px] uppercase tracking-[0.1em] text-ink">{t(card.title)}</span>
+                  <span className="flex-1 text-[11.5px] text-ink font-medium">{t(card.title)}</span>
                   <span className="text-[11px] text-dim">{t('details')} →</span>
                 </button>
               );
@@ -272,7 +272,7 @@ function FindingRow({ section, severity, text }: { section: SectionId; severity:
       <span className="mt-1.5">
         <StatusDot status={severity} />
       </span>
-      <span className="w-16 shrink-0 font-mono text-[9.5px] uppercase tracking-[0.12em] text-dim">{t(sectionLabel(section))}</span>
+      <span className="w-16 shrink-0 text-[11px] uppercase tracking-[0.04em] text-dim font-semibold">{t(sectionLabel(section))}</span>
       <span className="flex-1 text-[12.5px] leading-relaxed text-ink">{text}</span>
       <span className="sr-only">{t(severity)}</span>
     </li>

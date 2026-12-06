@@ -97,14 +97,14 @@ export function Website({
       <SectionTitle
         kicker="security"
         title="Website inspector"
-        right={<span className="font-mono text-[10px] uppercase tracking-[0.14em] text-dim">{t('headers · tls · metadata')}</span>}
+        right={<span className="text-[11px] uppercase tracking-[0.04em] text-dim font-semibold">{t('headers · tls · metadata')}</span>}
       />
 
       {!apiOnline && (
         <Panel ticked className="overflow-hidden" bodyClassName="p-0">
           <div className="flex items-center gap-2 border-b border-amber/20 bg-amber/[0.06] px-4 py-2">
             <TriangleAlert size={13} className="text-amber" />
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-amber">
+            <span className="text-[11px] uppercase tracking-[0.04em] text-amber font-semibold">
               {t('inspector api unreachable')}
             </span>
           </div>
@@ -133,7 +133,7 @@ export function Website({
             </div>
             <div className="mt-4 flex items-center gap-2">
               <ShieldCheck size={12} className="text-acid" />
-              <span className="text-[10.5px] text-dim">{t('Public hosts only · private ranges blocked')}</span>
+              <span className="text-[11.5px] text-dim">{t('Public hosts only · private ranges blocked')}</span>
             </div>
           </div>
         </Panel>
@@ -155,7 +155,7 @@ export function Website({
               >
                 <Icon size={16} className="mt-0.5 text-dim group-hover:text-acid" />
                 <span className="flex-1">
-                  <span className="block font-mono text-[10.5px] uppercase tracking-[0.1em] text-ink">{card.title}</span>
+                  <span className="block text-[11.5px] text-ink font-medium">{card.title}</span>
                   <span className="mt-1 block text-[11px] leading-relaxed text-muted">{card.body}</span>
                 </span>
                 <ArrowRight size={12} className="mt-1 text-dim group-hover:text-acid" />
@@ -229,7 +229,7 @@ export function Website({
             }
           >
             <p className="break-all font-mono text-[11.5px] text-acid/80">{report.final_url || input}</p>
-            <div className="mt-3 flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-[0.1em] text-dim">
+            <div className="mt-3 flex flex-wrap gap-2 text-[11px] uppercase tracking-[0.04em] text-dim font-semibold">
               {headerValue(report.headers, 'server') && <span>server {headerValue(report.headers, 'server')}</span>}
               <span>· {Math.round(report.elapsed_ms || 0)} ms</span>
               {report.body_bytes ? <span>· {fmtBytes(report.body_bytes)}</span> : null}
@@ -269,12 +269,12 @@ export function Website({
                         <span
                           className={cn(
                             'mt-1 h-1.5 w-1.5 shrink-0 rounded-full',
-                            check.status === 'pass' ? 'bg-acid' : check.status === 'warn' ? 'bg-amber' : 'bg-danger',
+                            check.status === 'pass' ? 'bg-good' : check.status === 'warn' ? 'bg-amber' : 'bg-danger',
                           )}
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-ink">{check.name}</p>
-                          <p className="mt-0.5 break-all text-[10.5px] leading-relaxed text-dim">{headerDetail(check.detail, t)}</p>
+                          <p className="text-[11.5px] text-ink font-medium">{check.name}</p>
+                          <p className="mt-0.5 break-all text-[11.5px] leading-relaxed text-dim">{headerDetail(check.detail, t)}</p>
                         </div>
                         <Badge tone={check.status === 'pass' ? 'good' : check.status === 'warn' ? 'warn' : 'bad'}>
                           {check.status === 'pass' ? t('pass') : check.status === 'warn' ? t('review') : t('missing')}
@@ -315,11 +315,11 @@ export function Website({
                       <div className="mt-3">
                         <div className="h-1 bg-line">
                           <div
-                            className={cn('h-1', expiresIn < 0 ? 'bg-danger' : expiresIn < 21 ? 'bg-amber' : 'bg-acid')}
+                            className={cn('h-1', expiresIn < 0 ? 'bg-danger' : expiresIn < 21 ? 'bg-amber' : 'bg-good')}
                             style={{ width: `${Math.max(2, Math.min(100, (expiresIn / 365) * 100))}%` }}
                           />
                         </div>
-                        <p className="mt-1.5 font-mono text-[10px] text-dim">
+                        <p className="mt-1.5 font-mono text-[11px] text-dim">
                           {expiresIn < 0 ? t('expired {n} days ago', { n: Math.abs(expiresIn) }) : t('{n} days until expiry', { n: expiresIn })}
                         </p>
                       </div>
@@ -329,11 +329,11 @@ export function Website({
                         <p className="label mb-1.5">{t('subject alternative names')} · {sans.length}</p>
                         <div className="flex flex-wrap gap-1">
                           {sans.slice(0, 10).map((name) => (
-                            <span key={name} className="border border-line px-1.5 py-0.5 font-mono text-[9px] text-muted">
+                            <span key={name} className="border border-line px-1.5 py-0.5 font-mono text-[11px] text-muted">
                               {name}
                             </span>
                           ))}
-                          {sans.length > 10 && <span className="px-1 font-mono text-[9px] text-dim">+{sans.length - 10}</span>}
+                          {sans.length > 10 && <span className="px-1 font-mono text-[11px] text-dim">+{sans.length - 10}</span>}
                         </div>
                       </div>
                     )}
@@ -346,10 +346,10 @@ export function Website({
                   <ol className="divide-y divide-line">
                     {redirects.map((step: any, index: number) => (
                       <li key={`${step.url}-${index}`} className="flex items-start gap-3 px-4 py-2.5">
-                        <span className="font-mono text-[10px] text-dim">{String(index + 1).padStart(2, '0')}</span>
+                        <span className="font-mono text-[11px] text-dim">{String(index + 1).padStart(2, '0')}</span>
                         <div className="min-w-0 flex-1">
-                          <p className="break-all font-mono text-[10.5px] text-ink">{step.url}</p>
-                          <p className="mt-0.5 break-all font-mono text-[9.5px] text-dim">
+                          <p className="break-all font-mono text-[11.5px] text-ink">{step.url}</p>
+                          <p className="mt-0.5 break-all font-mono text-[11px] text-dim">
                             {step.status}
                             {step.location ? ` → ${step.location}` : ''} · {Math.round(step.elapsed_ms || 0)} ms
                           </p>
@@ -401,14 +401,14 @@ export function Website({
                 >
                   <Download size={12} />
                 </button>
-                <button type="button" className="btn btn-quiet h-7 px-2 py-0 text-[9px]" onClick={() => setRawOpen((open) => !open)}>
+                <button type="button" className="btn btn-quiet h-7 px-2 py-0 text-[11px]" onClick={() => setRawOpen((open) => !open)}>
                   {rawOpen ? t('Table') : t('JSON')}
                 </button>
               </>
             }
           >
             {rawOpen ? (
-              <pre tabIndex={0} className="max-h-[420px] overflow-auto bg-inset p-4 font-mono text-[10.5px] leading-relaxed text-muted">
+              <pre tabIndex={0} className="max-h-[420px] overflow-auto bg-inset p-4 font-mono text-[11.5px] leading-relaxed text-muted">
                 {JSON.stringify(report, null, 2)}
               </pre>
             ) : headerNames.length ? (
@@ -422,9 +422,9 @@ export function Website({
                   </thead>
                   <tbody>
                     {headerNames.map((name) => (
-                      <tr key={name} className="hover:bg-white/[0.02]">
-                        <td className="font-mono text-[10.5px] text-acid/80">{name}</td>
-                        <td className="break-all font-mono text-[10.5px] text-muted">
+                      <tr key={name} className="hover:bg-ink/[0.04]">
+                        <td className="font-mono text-[11.5px] text-acid/80">{name}</td>
+                        <td className="break-all font-mono text-[11.5px] text-muted">
                           {Array.isArray(headers[name]) ? headers[name].join(', ') : String(headers[name])}
                         </td>
                       </tr>
@@ -443,7 +443,7 @@ export function Website({
         <Panel>
           <div className="flex flex-col items-center gap-3 py-12 text-center">
             <Lock size={26} className="text-dim" />
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">{t('inspector idle')}</p>
+            <p className="text-[11px] uppercase tracking-[0.04em] text-muted font-semibold">{t('inspector idle')}</p>
             <p className="max-w-md text-[12px] leading-relaxed text-dim">
               {t('Submit a URL above. The API follows redirects, captures headers, reads the certificate and extracts page metadata, then scores eight hardening headers.')}
             </p>

@@ -5,90 +5,100 @@
 @tailwind utilities;
 
 :root {
-  --c-void: 6 7 8;
-  --c-panel: 11 14 16;
-  --c-raise: 16 20 22;
-  --c-inset: 8 11 13;
-  --c-line: 26 33 37;
-  --c-edge: 39 49 57;
-  --c-ink: 223 232 234;
-  --c-muted: 131 148 156;
-  --c-dim: 116 132 140;
-  --c-acid: 184 242 74;
-  --c-teal: 53 217 198;
-  --c-amber: 255 189 74;
-  --c-danger: 255 93 93;
-  --c-sky: 106 169 255;
+  /* Apple system palette, dark appearance. */
+  --c-void: 0 0 0;
+  --c-panel: 28 28 30;
+  --c-raise: 44 44 46;
+  --c-inset: 36 36 38;
+  --c-line: 56 56 58;
+  --c-edge: 72 72 74;
+  --c-ink: 245 245 247;
+  --c-muted: 174 174 178;
+  --c-dim: 142 142 147;
+  --c-acid: 10 132 255;
+  --c-good: 48 209 88;
+  --c-seg: 99 99 102;
+  --c-teal: 100 210 255;
+  --c-amber: 255 159 10;
+  --c-danger: 255 69 58;
+  --c-sky: 125 122 255;
   --c-wash: 255 255 255;
   --c-grid: 255 255 255;
-  --grid-alpha: 0.025;
-  --term-bg: 8 10 11;
-  --term-fg: 185 200 196;
-  --on-acid: #0a0f05;
+  --grid-alpha: 0;
+  --term-bg: 22 22 24;
+  --term-fg: 229 229 234;
+  --on-acid: #ffffff;
   --acid: var(--c-acid);
+  --shadow-card: 0 0 0 0.5px rgb(255 255 255 / 0.06);
+  --shadow-float: 0 0 0 0.5px rgb(255 255 255 / 0.1), 0 24px 64px -12px rgb(0 0 0 / 0.7);
+  --glass: 30 30 32;
   color-scheme: dark;
 }
 
 html[data-theme='light'] {
-  --c-void: 243 244 239;
+  /* Apple system palette, light appearance (accessible variants for text on white). */
+  --c-void: 242 242 247;
   --c-panel: 255 255 255;
-  --c-raise: 248 249 244;
-  --c-inset: 255 255 255;
-  --c-line: 208 213 202;
-  --c-edge: 165 174 158;
-  --c-ink: 16 19 15;
-  --c-muted: 84 93 84;
-  --c-dim: 100 109 99;
-  --c-acid: 16 19 15;
-  --c-teal: 10 92 82;
-  --c-amber: 150 84 0;
-  --c-danger: 176 32 32;
-  --c-sky: 26 60 168;
+  --c-raise: 242 242 247;
+  --c-inset: 242 242 247;
+  --c-line: 229 229 234;
+  --c-edge: 209 209 214;
+  --c-ink: 29 29 31;
+  --c-muted: 99 99 102;
+  --c-dim: 118 118 123;
+  --c-acid: 0 113 227;
+  --c-good: 36 138 61;
+  --c-seg: 255 255 255;
+  --c-teal: 0 113 164;
+  --c-amber: 201 52 0;
+  --c-danger: 215 0 21;
+  --c-sky: 54 52 163;
   --c-wash: 0 0 0;
-  --c-grid: 20 24 18;
-  --grid-alpha: 0.05;
-  --term-bg: 9 11 9;
-  --term-fg: 199 210 199;
+  --c-grid: 0 0 0;
+  --grid-alpha: 0;
+  --term-bg: 246 246 248;
+  --term-fg: 29 29 31;
   --on-acid: #ffffff;
+  --shadow-card: 0 0 0 0.5px rgb(0 0 0 / 0.04), 0 1px 2px rgb(0 0 0 / 0.04), 0 6px 20px -6px rgb(0 0 0 / 0.06);
+  --shadow-float: 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 24px 64px -12px rgb(0 0 0 / 0.25);
+  --glass: 250 250 252;
   color-scheme: light;
 }
 
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
     @apply bg-void text-ink font-sans;
-    background-image:
-      radial-gradient(900px 420px at 78% -8%, rgb(var(--c-acid) / 0.055), transparent 70%),
-      radial-gradient(700px 420px at 8% 4%, rgb(var(--c-teal) / 0.05), transparent 70%),
-      linear-gradient(to right, rgb(var(--c-grid) / var(--grid-alpha)) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(var(--c-grid) / var(--grid-alpha)) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
-    background-attachment: fixed;
+    font-size: 14px;
+    letter-spacing: -0.006em;
     min-height: 100vh;
   }
 
   ::selection {
-    background: rgb(var(--c-acid) / 0.22);
-    color: var(--c-ink);
+    background: rgb(var(--c-acid) / 0.25);
   }
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgb(var(--c-edge)) transparent;
+    scrollbar-color: rgb(var(--c-dim) / 0.5) transparent;
   }
 
   *::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 10px;
+    height: 10px;
   }
 
   *::-webkit-scrollbar-thumb {
-    background: rgb(var(--c-edge));
-    border-radius: 0;
+    background: rgb(var(--c-dim) / 0.45);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: padding-box;
   }
 
   *::-webkit-scrollbar-track {
@@ -96,62 +106,70 @@ html[data-theme='light'] {
   }
 
   :focus-visible {
-    outline: 2px solid rgb(var(--c-acid) / 0.9);
+    outline: 3px solid rgb(var(--c-acid) / 0.55);
     outline-offset: 2px;
   }
 
-  /* Inputs only change border colour on focus; give keyboard users a ring too. */
-  .input:focus-visible {
-    outline: 2px solid rgb(var(--c-acid) / 0.5);
-    outline-offset: 0;
+  .input:focus-visible,
+  .select:focus-visible {
+    outline: none;
   }
 
   h1,
   h2,
   h3 {
-    @apply font-sans font-semibold tracking-tight;
+    @apply font-sans font-semibold;
+    letter-spacing: -0.02em;
+  }
+
+  /* Boxed elements get continuous rounded corners. */
+  main .border:not([class*='rounded']):not(.kv-row):not(td):not(th):not(tr) {
+    border-radius: 12px;
+  }
+
+  /* Hairline grids (gap-px over a line-coloured background) clip to their rounded frame. */
+  main .border.bg-line,
+  main .border[class*='gap-px'],
+  main .divide-y.border {
+    overflow: hidden;
   }
 }
 
 @layer components {
   /* ---------- surfaces ---------- */
+  .glass {
+    background: rgb(var(--glass) / 0.72);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+
   .panel {
-    @apply relative border border-line bg-panel/90;
+    @apply relative overflow-hidden bg-panel;
+    border-radius: 18px;
+    box-shadow: var(--shadow-card);
+  }
+
+  main .panel.border,
+  .panel {
+    border-radius: 18px;
   }
 
   .panel-hover {
-    @apply transition-colors duration-200 hover:border-edge hover:bg-raise/80;
+    @apply transition-[transform,box-shadow,background-color] duration-200;
+  }
+
+  .panel-hover:hover {
+    box-shadow: var(--shadow-float);
+    transform: translateY(-1px);
   }
 
   .ticked {
     position: relative;
   }
 
-  .ticked::before,
-  .ticked::after {
-    content: '';
-    position: absolute;
-    width: 9px;
-    height: 9px;
-    pointer-events: none;
-  }
-
-  .ticked::before {
-    top: -1px;
-    left: -1px;
-    border-top: 1px solid rgb(var(--c-acid) / 0.55);
-    border-left: 1px solid rgb(var(--c-acid) / 0.55);
-  }
-
-  .ticked::after {
-    right: -1px;
-    bottom: -1px;
-    border-right: 1px solid rgb(var(--c-acid) / 0.55);
-    border-bottom: 1px solid rgb(var(--c-acid) / 0.55);
-  }
-
   .label {
-    @apply font-mono text-[10px] uppercase tracking-micro text-dim;
+    @apply shrink-0 font-sans text-[11px] font-semibold uppercase text-dim;
+    letter-spacing: 0.04em;
   }
 
   .hairline {
@@ -164,72 +182,85 @@ html[data-theme='light'] {
 
   /* ---------- controls ---------- */
   .btn {
-    @apply inline-flex select-none items-center justify-center gap-2 border px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex select-none items-center justify-center gap-1.5 rounded-full border border-transparent px-4 py-2 font-sans text-[13px] font-medium normal-case transition-[background-color,color,filter,transform] duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100;
+    letter-spacing: -0.01em;
   }
 
   .btn-primary {
-    @apply border-acid bg-acid;
+    @apply bg-acid;
     color: var(--on-acid);
   }
 
-  .btn-primary:hover {
-    filter: brightness(1.12);
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.08);
   }
 
   .btn-ghost {
-    @apply border-edge bg-raise/40 text-ink hover:border-acid/50 hover:text-acid;
+    @apply bg-ink/[0.06] text-acid hover:bg-ink/[0.1];
   }
 
   .btn-quiet {
-    @apply border-transparent text-muted hover:text-ink hover:border-edge;
+    @apply text-muted hover:bg-ink/[0.06] hover:text-ink;
   }
 
   .icon-btn {
-    @apply inline-flex h-8 w-8 items-center justify-center border border-transparent text-muted transition-colors hover:border-edge hover:text-ink;
+    @apply inline-flex h-8 w-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-ink/[0.07] hover:text-ink;
   }
 
   .input {
-    @apply w-full border border-line bg-inset px-3 py-2.5 font-mono text-[13px] text-ink placeholder:text-dim/70 focus:border-acid/60 focus:outline-none;
+    @apply w-full rounded-[10px] border border-transparent bg-inset px-3.5 py-2.5 font-mono text-[13px] text-ink transition-[box-shadow,border-color] placeholder:font-sans placeholder:text-dim/80 focus:border-acid/70 focus:outline-none;
+  }
+
+  .input:focus {
+    box-shadow: 0 0 0 4px rgb(var(--c-acid) / 0.18);
   }
 
   .select {
-    @apply border border-line bg-inset px-2.5 py-2 font-mono text-[11px] uppercase tracking-[0.1em] text-ink focus:border-acid/60 focus:outline-none;
+    @apply cursor-pointer rounded-[8px] border border-transparent bg-inset px-2.5 py-2 font-sans text-[13px] normal-case text-ink focus:border-acid/70 focus:outline-none;
+    letter-spacing: normal;
+  }
+
+  .select:focus {
+    box-shadow: 0 0 0 4px rgb(var(--c-acid) / 0.18);
   }
 
   .chip {
-    @apply inline-flex cursor-pointer items-center gap-1.5 border border-line bg-raise/40 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-muted transition-colors hover:border-edge hover:text-ink;
+    @apply inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-transparent bg-ink/[0.06] px-3 py-1 font-sans text-[12px] font-medium normal-case text-ink/80 transition-colors hover:bg-ink/[0.1] hover:text-ink;
+    letter-spacing: normal;
+    white-space: nowrap;
   }
 
   .chip-active {
-    @apply border-acid/60 bg-acid/10 text-acid;
+    @apply bg-acid text-white hover:bg-acid hover:text-white;
   }
 
   .badge {
-    @apply inline-flex items-center gap-1.5 border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em];
+    @apply inline-flex items-center gap-1 rounded-full border border-transparent px-2 py-0.5 font-sans text-[11px] font-semibold normal-case;
+    letter-spacing: normal;
   }
 
   .badge-good {
-    @apply border-acid/30 bg-acid/10 text-acid;
+    @apply bg-good/15 text-good;
   }
 
   .badge-warn {
-    @apply border-amber/30 bg-amber/10 text-amber;
+    @apply bg-amber/15 text-amber;
   }
 
   .badge-bad {
-    @apply border-danger/30 bg-danger/10 text-danger;
+    @apply bg-danger/15 text-danger;
   }
 
   .badge-info {
-    @apply border-edge bg-raise text-sky;
+    @apply bg-acid/15 text-acid;
   }
 
   .badge-mute {
-    @apply border-line bg-raise/50 text-dim;
+    @apply bg-ink/[0.07] text-muted;
   }
 
   .led {
-    @apply inline-block h-1.5 w-1.5 rounded-full;
+    @apply inline-block h-2 w-2 rounded-full;
   }
 
   /* ---------- data display ---------- */
@@ -238,25 +269,25 @@ html[data-theme='light'] {
   }
 
   .kv-row {
-    @apply flex items-start justify-between gap-6 bg-panel px-3.5 py-3;
+    @apply flex items-start justify-between gap-6 bg-panel px-4 py-3;
   }
 
   .kv-label {
-    @apply shrink-0 font-mono text-[10px] uppercase tracking-[0.12em] text-dim;
+    @apply shrink-0 font-sans text-[13px] text-muted;
   }
 
   .kv-value {
-    @apply break-words text-right font-mono text-[12px] text-ink;
+    @apply break-words text-right font-mono text-[12.5px] text-ink;
     overflow-wrap: anywhere;
   }
 
-  /* Stacked key/value grids pack two per row on phones instead of one. */
   .kv-dense {
     @apply grid-cols-2;
   }
 
   .stat-value {
-    @apply font-mono text-xl leading-none tracking-tight text-ink;
+    @apply font-sans text-[22px] font-semibold leading-none text-ink;
+    letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
   }
 
@@ -265,7 +296,8 @@ html[data-theme='light'] {
   }
 
   .table th {
-    @apply border-b border-line px-3 py-2 font-mono text-[9px] uppercase tracking-[0.16em] text-dim;
+    @apply border-b border-line px-3 py-2 font-sans text-[12px] font-medium normal-case text-dim;
+    letter-spacing: normal;
   }
 
   .table td {
@@ -277,7 +309,7 @@ html[data-theme='light'] {
   }
 
   .terminal {
-    @apply relative overflow-auto border border-line p-4 font-mono text-[12px] leading-relaxed;
+    @apply relative overflow-auto rounded-xl p-4 font-mono text-[12px] leading-relaxed;
     background: rgb(var(--term-bg));
     color: rgb(var(--term-fg));
   }
@@ -289,6 +321,11 @@ html[data-theme='light'] {
   .terminal-accent {
     @apply text-acid;
   }
+
+  /* Segmented-control look for groups of chips. */
+  .seg {
+    @apply inline-flex rounded-[9px] bg-ink/[0.07] p-0.5;
+  }
 }
 
 @layer utilities {
@@ -297,11 +334,15 @@ html[data-theme='light'] {
   }
 
   .glow-text {
-    text-shadow: 0 0 18px rgb(var(--c-acid) / 0.35);
+    text-shadow: none;
   }
 
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -324,7 +365,8 @@ html[data-theme='light'] {
     --c-ink: 16 19 15;
     --c-muted: 84 93 84;
     --c-dim: 110 120 109;
-    --c-acid: 16 19 15;
+    --c-acid: 0 113 227;
+    --c-good: 36 138 61;
     --c-teal: 10 92 82;
     --c-amber: 150 84 0;
     --c-danger: 176 32 32;
@@ -343,31 +385,23 @@ html[data-theme='light'] {
   .panel {
     break-inside: avoid;
     box-shadow: none !important;
+    border: 1px solid rgb(var(--c-line));
   }
 }
 
-/* Simplified Chinese: CJK fallbacks, and no wide letter-spacing (it breaks up Han characters). */
+/* Simplified Chinese: PingFang first on Apple platforms, no extra letter-spacing for Han characters. */
 html[lang='zh-CN'] body {
-  font-family: 'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC',
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Inter Variable', 'Noto Sans SC',
     'Source Han Sans SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+  letter-spacing: 0;
 }
-html[lang='zh-CN'] .font-mono,
-html[lang='zh-CN'] .label,
-html[lang='zh-CN'] .btn,
-html[lang='zh-CN'] .chip,
-html[lang='zh-CN'] .badge,
-html[lang='zh-CN'] .kv-label {
-  font-family: 'JetBrains Mono Variable', 'JetBrains Mono', 'SFMono-Regular', Menlo, 'PingFang SC', 'Hiragino Sans GB',
+html[lang='zh-CN'] .font-mono {
+  font-family: ui-monospace, 'SF Mono', SFMono-Regular, 'JetBrains Mono Variable', Menlo, 'PingFang SC', 'Hiragino Sans GB',
     'Noto Sans SC', 'Microsoft YaHei', monospace;
 }
 html[lang='zh-CN'] .label,
-html[lang='zh-CN'] .btn,
-html[lang='zh-CN'] .chip,
-html[lang='zh-CN'] .badge,
-html[lang='zh-CN'] .kv-label,
-html[lang='zh-CN'] [class*='tracking-['],
-html[lang='zh-CN'] .tracking-micro {
-  letter-spacing: 0.04em;
+html[lang='zh-CN'] [class*='tracking-['] {
+  letter-spacing: 0.02em;
 }
 
 /* Larger hit areas on touch screens (44px guideline). */
@@ -377,8 +411,8 @@ html[lang='zh-CN'] .tracking-micro {
     width: 2.75rem;
   }
   .chip {
-    padding-top: 0.45rem;
-    padding-bottom: 0.45rem;
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
   }
   .btn {
     min-height: 2.75rem;
@@ -402,11 +436,34 @@ html[lang='zh-CN'] .tracking-micro {
   top: -3rem;
   z-index: 100;
   padding: 0.5rem 0.75rem;
+  border-radius: 999px;
   background: rgb(var(--c-acid));
   color: var(--on-acid);
-  font: 600 12px/1 ui-monospace, monospace;
+  font: 600 13px/1 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   transition: top 0.15s;
 }
 .skip-link:focus {
   top: 0.75rem;
+}
+
+@keyframes sheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-sheet {
+  animation: sheetIn 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+.animate-fade {
+  animation: fadeIn 0.2s ease-out;
 }

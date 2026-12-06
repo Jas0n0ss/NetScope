@@ -205,7 +205,7 @@ export function Overview({ onNavigate }: { onNavigate: (id: ViewId) => void }) {
           title={
             <span className="flex items-center gap-2">
               {t('Exit node')}
-              <span className="led animate-pulseDot bg-acid" />
+              <span className="led animate-pulseDot bg-good" />
             </span>
           }
           bodyClassName="p-5"
@@ -252,7 +252,7 @@ export function Overview({ onNavigate }: { onNavigate: (id: ViewId) => void }) {
                     href={maps}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="mt-1.5 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.1em] text-acid/80 hover:text-acid"
+                    className="mt-1.5 inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.04em] text-acid/80 hover:text-acid font-semibold"
                   >
                     <Globe2 size={10} /> {data.latitude?.toFixed(3)}, {data.longitude?.toFixed(3)}
                     <ExternalLink size={9} />
@@ -296,7 +296,7 @@ export function Overview({ onNavigate }: { onNavigate: (id: ViewId) => void }) {
               </p>
               <p className="label mt-2">{t('ms · median')}</p>
             </div>
-            <div className="text-right font-mono text-[10px] uppercase tracking-[0.12em] text-dim">
+            <div className="text-right text-[11px] uppercase tracking-[0.04em] text-dim font-semibold">
               <p>{t('{n} probes', { n: samples.length })}</p>
               <p className="mt-1">{t('same origin')}</p>
             </div>
@@ -327,11 +327,11 @@ export function Overview({ onNavigate }: { onNavigate: (id: ViewId) => void }) {
             <div className="mt-3 flex items-center gap-1.5 overflow-hidden">
               <span className="label mr-1 shrink-0">{t('samples')}</span>
               {samples.map((value, index) => (
-                <span key={index} className="border border-line px-1.5 py-1 font-mono text-[9px] tabular-nums text-muted">
+                <span key={index} className="border border-line px-1.5 py-1 font-mono text-[11px] tabular-nums text-muted">
                   {Math.round(value)}
                 </span>
               ))}
-              <span className="ml-auto font-mono text-[9px] uppercase tracking-[0.1em] text-dim">ms</span>
+              <span className="ml-auto text-[11px] uppercase tracking-[0.04em] text-dim font-semibold">ms</span>
             </div>
           )}
         </Panel>
@@ -371,7 +371,7 @@ export function Overview({ onNavigate }: { onNavigate: (id: ViewId) => void }) {
           }
         >
           {history.length === 0 ? (
-            <p className="px-4 py-8 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-dim">
+            <p className="px-4 py-8 text-center text-[11px] uppercase tracking-[0.04em] text-dim font-semibold">
               {t('no addresses resolved yet')}
             </p>
           ) : (
@@ -381,18 +381,18 @@ export function Overview({ onNavigate }: { onNavigate: (id: ViewId) => void }) {
                   <button
                     type="button"
                     onClick={() => goTo('lookup', { q: entry.target })}
-                    className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-white/[0.02]"
+                    className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-ink/[0.04]"
                   >
-                    <span className="w-7 shrink-0 border border-line py-0.5 text-center font-mono text-[9px] text-dim">
+                    <span className="w-7 shrink-0 border border-line py-0.5 text-center font-mono text-[11px] text-dim">
                       {entry.countryCode || entry.country.slice(0, 2).toUpperCase() || '??'}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-mono text-[11.5px] text-ink">{entry.target}</span>
-                      <span className="mt-0.5 block truncate text-[10.5px] text-dim">
+                      <span className="mt-0.5 block truncate text-[11.5px] text-dim">
                         {[entry.city, entry.country].filter(Boolean).join(', ') || 'unknown'}
                       </span>
                     </span>
-                    <span className="shrink-0 font-mono text-[9px] uppercase tracking-[0.1em] text-dim">
+                    <span className="shrink-0 text-[11px] uppercase tracking-[0.04em] text-dim font-semibold">
                       {timeAgo(entry.at)}
                     </span>
                   </button>
@@ -400,10 +400,10 @@ export function Overview({ onNavigate }: { onNavigate: (id: ViewId) => void }) {
               ))}
               {Array.from({ length: Math.max(0, 4 - history.length) }).map((_, index) => (
                 <li key={`slot-${index}`} className="flex items-center gap-3 px-4 py-2.5" aria-hidden>
-                  <span className="w-7 shrink-0 border border-line/50 py-0.5 text-center font-mono text-[9px] text-dim/40">
+                  <span className="w-7 shrink-0 border border-line/50 py-0.5 text-center font-mono text-[11px] text-dim/40">
                     ··
                   </span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-dim/35">
+                  <span className="text-[11px] uppercase tracking-[0.04em] text-dim/35 font-semibold">
                     {t('buffer slot {n} · empty', { n: String(history.length + index + 2).padStart(2, '0') })}
                   </span>
                 </li>
@@ -427,7 +427,7 @@ export function Overview({ onNavigate }: { onNavigate: (id: ViewId) => void }) {
             ))}
           </div>
           <div className="mt-4 border-t border-line pt-3">
-            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-dim">
+            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.04em] text-dim font-semibold">
               <StatusDot status="pass" />
               {t('encrypted transport')}
             </div>
@@ -446,12 +446,12 @@ export function Overview({ onNavigate }: { onNavigate: (id: ViewId) => void }) {
                   <button
                     type="button"
                     onClick={() => onNavigate(item.id)}
-                    className="group flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-white/[0.02]"
+                    className="group flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-ink/[0.04]"
                   >
                     <Icon size={14} className="text-dim group-hover:text-acid" />
                     <span className="flex-1">
-                      <span className="block font-mono text-[11px] uppercase tracking-[0.1em] text-ink">{t(item.label)}</span>
-                      <span className="mt-0.5 block text-[10.5px] text-dim">{t(item.hint)}</span>
+                      <span className="block text-[11px] text-ink font-medium">{t(item.label)}</span>
+                      <span className="mt-0.5 block text-[11.5px] text-dim">{t(item.hint)}</span>
                     </span>
                     <ArrowRight size={12} className="text-dim group-hover:text-acid" />
                   </button>

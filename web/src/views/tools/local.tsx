@@ -174,7 +174,7 @@ export function TimeTool() {
   }, []);
   const parsed = useMemo(() => attempt(() => parseTimestamp(input)), [input]);
   return (
-    <Panel label="timestamp" title="Unix time converter" meta={<span className="font-mono text-[10px] text-dim">{Math.floor(now / 1000)}</span>}>
+    <Panel label="timestamp" title="Unix time converter" meta={<span className="font-mono text-[11px] text-dim">{Math.floor(now / 1000)}</span>}>
       <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
         <input className="input text-[14px]" value={input} onChange={(event) => setInput(event.target.value)} placeholder="1700000000 · 1700000000000 · 2024-01-01T00:00:00Z" spellCheck={false} />
         <button type="button" className="btn btn-ghost" onClick={() => setInput(String(Math.floor(Date.now() / 1000)))}>

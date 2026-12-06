@@ -301,7 +301,7 @@ export function HttpTool({ apiOnline }: { apiOnline: boolean }) {
               meta={
                 <span className="flex items-center gap-2">
                   <Badge tone={hop.status < 300 ? 'good' : hop.status < 400 ? 'info' : 'bad'}>{`${hop.status} ${hop.status_text}`}</Badge>
-                  <span className="font-mono text-[10px] text-dim">
+                  <span className="font-mono text-[11px] text-dim">
                     {t('TTFB {n} ms', { n: hop.ttfb_ms })}
                     {hop.total_ms !== undefined ? ` · ${t('total {n} ms', { n: hop.total_ms })}` : ''}
                   </span>
@@ -411,8 +411,8 @@ export function DnsblTool() {
               {data.results.map((result) => (
                 <div key={result.zone} className="flex flex-wrap items-center gap-3 bg-panel px-3.5 py-2">
                   <span className="w-40 text-[12px] text-ink">{result.name}</span>
-                  <span className="hidden flex-1 font-mono text-[10.5px] text-dim sm:block">{result.zone}</span>
-                  <span className="flex-1 font-mono text-[10.5px] text-muted sm:flex-none">{result.codes.join(', ')}</span>
+                  <span className="hidden flex-1 font-mono text-[11.5px] text-dim sm:block">{result.zone}</span>
+                  <span className="flex-1 font-mono text-[11.5px] text-muted sm:flex-none">{result.codes.join(', ')}</span>
                   <Badge tone={STATE_TONE[result.state]}>{result.state === 'refused' ? 'refused via public DNS' : result.state}</Badge>
                   {result.reason && <p className="w-full break-all text-[11px] text-muted">{result.reason}</p>}
                 </div>

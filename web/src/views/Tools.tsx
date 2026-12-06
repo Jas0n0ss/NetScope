@@ -254,7 +254,7 @@ export function Tools({ apiOnline }: { apiOnline: boolean }) {
       <SectionTitle
         kicker="utilities"
         title="Network toolbox"
-        right={<span className="font-mono text-[10px] uppercase tracking-[0.14em] text-dim">{t('{n} instruments', { n: TOOLS.length })}</span>}
+        right={<span className="text-[11px] uppercase tracking-[0.04em] text-dim font-semibold">{t('{n} instruments', { n: TOOLS.length })}</span>}
       />
 
       <div className="grid gap-3 lg:grid-cols-[210px_1fr]">
@@ -273,16 +273,16 @@ export function Tools({ apiOnline }: { apiOnline: boolean }) {
                     onClick={() => selectTool(entry.id)}
                     aria-pressed={active}
                     className={cn(
-                      'flex h-full w-full items-center gap-2 bg-panel px-2.5 py-2.5 text-left transition-colors lg:border-l-2 lg:px-4',
+                      'flex h-full w-full items-center gap-2.5 bg-panel px-2.5 py-2.5 text-left transition-colors lg:mx-2 lg:my-0.5 lg:w-[calc(100%-1rem)] lg:rounded-[10px] lg:px-3',
                       active
-                        ? 'bg-acid/[0.07] text-acid lg:border-acid'
-                        : 'text-muted hover:bg-white/[0.02] hover:text-ink lg:border-transparent',
+                        ? 'bg-acid/[0.12] text-acid'
+                        : 'text-muted hover:bg-ink/[0.04] hover:text-ink lg:border-transparent',
                     )}
                   >
-                    <Icon size={13} className={active ? 'text-acid' : 'text-dim'} />
+                    <Icon size={15} className={active ? 'text-acid' : 'text-dim'} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-mono text-[9.5px] uppercase tracking-[0.06em] lg:text-[10.5px] lg:tracking-[0.1em]">{t(entry.label)}</span>
-                      <span className="mt-0.5 hidden whitespace-nowrap text-[10px] text-dim lg:block">{t(entry.hint)}</span>
+                      <span className="block truncate text-[12px] font-medium lg:text-[13px]">{t(entry.label)}</span>
+                      <span className="mt-0.5 hidden whitespace-nowrap text-[11px] text-dim lg:block">{t(entry.hint)}</span>
                     </span>
                   </button>
                 </li>
@@ -292,7 +292,7 @@ export function Tools({ apiOnline }: { apiOnline: boolean }) {
             </div>
           ))}
           <div className="hidden border-t border-line px-4 py-3 lg:block">
-            <p className="font-mono text-[9px] leading-relaxed text-dim">
+            <p className="font-mono text-[11px] leading-relaxed text-dim">
               {t('No data leaves the browser except DNS queries and optional API calls.')}
             </p>
           </div>
@@ -347,12 +347,12 @@ export function Tools({ apiOnline }: { apiOnline: boolean }) {
                   <div>
                     <div className="mb-1.5 flex items-center justify-between">
                       <p className="label">{t('prefix map')}</p>
-                      <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-dim">
+                      <span className="text-[11px] uppercase tracking-[0.04em] text-dim font-semibold">
                         {t('network / host')}
                       </span>
                     </div>
                     <BitRuler version={subnet.version} prefix={0} hostBits={subnet.version === 4 ? 32 - Number(subnet.summary!.split('/')[1]) : 128 - Number(subnet.summary!.split('/')[1])} />
-                    <p className="mt-1.5 font-mono text-[10px] text-dim">{toolNote(subnet.note ?? '', t)}</p>
+                    <p className="mt-1.5 font-mono text-[11px] text-dim">{toolNote(subnet.note ?? '', t)}</p>
                   </div>
 
                   <RowList rows={subnet.rows} />
@@ -474,7 +474,7 @@ export function Tools({ apiOnline }: { apiOnline: boolean }) {
               label="latency probe"
               title="Round trip to origin"
               actions={
-                <button type="button" className="btn btn-ghost h-7 px-2 py-0 text-[9px]" onClick={runLatency} disabled={probing}>
+                <button type="button" className="btn btn-ghost h-7 px-2 py-0 text-[11px]" onClick={runLatency} disabled={probing}>
                   <Play size={10} /> {probing ? t('Running') : t('Run')}
                 </button>
               }
@@ -500,14 +500,14 @@ export function Tools({ apiOnline }: { apiOnline: boolean }) {
                   <div className="mt-4 space-y-1.5">
                     {samples.map((value, index) => (
                       <div key={index} className="flex items-center gap-2">
-                        <span className="w-8 font-mono text-[9px] text-dim">{String(index + 1).padStart(2, '0')}</span>
+                        <span className="w-8 font-mono text-[11px] text-dim">{String(index + 1).padStart(2, '0')}</span>
                         <div className="h-2 flex-1 bg-line">
                           <div
                             className="h-2 bg-acid/80"
                             style={{ width: `${Math.max(3, Math.min(100, (value / Math.max(...samples)) * 100))}%` }}
                           />
                         </div>
-                        <span className="w-14 text-right font-mono text-[10px] tabular-nums text-muted">{value} ms</span>
+                        <span className="w-14 text-right font-mono text-[11px] tabular-nums text-muted">{value} ms</span>
                       </div>
                     ))}
                   </div>
@@ -521,7 +521,7 @@ export function Tools({ apiOnline }: { apiOnline: boolean }) {
               label="webrtc leak"
               title="ICE candidates"
               actions={
-                <button type="button" className="btn btn-ghost h-7 px-2 py-0 text-[9px]" onClick={runWebRTC} disabled={iceRunning}>
+                <button type="button" className="btn btn-ghost h-7 px-2 py-0 text-[11px]" onClick={runWebRTC} disabled={iceRunning}>
                   {iceRunning ? <RefreshCw size={10} className="animate-spin" /> : <Play size={10} />}
                   {iceRunning ? t('Gathering') : t('Scan')}
                 </button>
@@ -551,9 +551,9 @@ export function Tools({ apiOnline }: { apiOnline: boolean }) {
                         const badge = classify(entry.address, entry.type);
                         return (
                           <tr key={`${entry.address}-${index}`}>
-                            <td className="font-mono text-[10px] uppercase text-muted">{entry.type}</td>
-                            <td className="break-all font-mono text-[10.5px] text-ink">{entry.address}</td>
-                            <td className="text-right font-mono text-[10px] text-dim">{entry.port}</td>
+                            <td className="text-[11px] uppercase text-muted tracking-[0.04em] font-semibold">{entry.type}</td>
+                            <td className="break-all font-mono text-[11.5px] text-ink">{entry.address}</td>
+                            <td className="text-right font-mono text-[11px] text-dim">{entry.port}</td>
                             <td>
                               <Badge tone={badge.tone}>{t(badge.label)}</Badge>
                             </td>
@@ -601,7 +601,7 @@ export function Tools({ apiOnline }: { apiOnline: boolean }) {
                 <div className="mt-3 space-y-3">
                   <div className="flex flex-wrap gap-2">
                     <Badge tone={portResult.open ? 'good' : 'bad'}>{portResult.open ? t('open') : t('closed / filtered')}</Badge>
-                    {portResult.latency_ms !== undefined && <span className="font-mono text-[10px] text-dim">{portResult.latency_ms} ms</span>}
+                    {portResult.latency_ms !== undefined && <span className="font-mono text-[11px] text-dim">{portResult.latency_ms} ms</span>}
                   </div>
                   <KVGrid
                     rows={[

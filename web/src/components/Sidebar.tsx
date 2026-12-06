@@ -6,7 +6,7 @@ import { useT } from '../lib/i18n';
 
 function Mark() {
   return (
-    <span className="relative flex h-9 w-9 items-center justify-center border border-acid/40 bg-acid/[0.07] text-acid">
+    <span className="relative flex h-9 w-9 items-center justify-center rounded-[10px] bg-gradient-to-b from-[#3a9bff] to-[#0062e0] text-white shadow-[0_1px_3px_rgb(0_0_0/0.25)]">
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
         <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.2" opacity="0.55" />
         <circle cx="10" cy="10" r="3" stroke="currentColor" strokeWidth="1.4" />
@@ -60,7 +60,7 @@ export function Sidebar({
     <>
       <div
         className={cn(
-          'fixed inset-0 z-40 bg-black/60 backdrop-blur-sm transition-opacity lg:hidden',
+          'fixed inset-0 z-40 bg-black/40 transition-opacity lg:hidden',
           open ? 'opacity-100' : 'pointer-events-none opacity-0',
         )}
         onClick={onClose}
@@ -68,7 +68,7 @@ export function Sidebar({
       />
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-[252px] flex-col border-r border-line bg-void/95 backdrop-blur-md transition-transform duration-200 lg:translate-x-0',
+          'glass fixed inset-y-0 left-0 z-50 flex w-[252px] flex-col border-r border-line/70 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] lg:translate-x-0',
           open ? 'translate-x-0' : '-translate-x-full',
         )}
         aria-label={t('Primary navigation')}
@@ -84,8 +84,8 @@ export function Sidebar({
           >
             <Mark />
             <span className="leading-tight">
-              <span className="block font-mono text-[13px] tracking-[0.22em] text-ink">NETSCOPE</span>
-              <span className="mt-1 block font-mono text-[9px] uppercase tracking-[0.16em] text-dim">
+              <span className="block text-[15px] font-semibold tracking-[-0.01em] text-ink">NetScope</span>
+              <span className="mt-0.5 block text-[12px] text-dim first-letter:uppercase">
                 {t('network toolbox')}
               </span>
             </span>
@@ -95,17 +95,17 @@ export function Sidebar({
           </button>
         </div>
 
-        <div className="mx-4 mb-4 flex items-center gap-2 border border-line bg-raise/30 px-2.5 py-1.5">
-          <span className="led animate-pulseDot bg-acid shadow-[0_0_8px_rgba(184,242,74,0.7)]" />
-          <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
+        <div className="mx-4 mb-4 flex items-center gap-2 rounded-[10px] bg-ink/[0.05] px-3 py-2">
+          <span className={cn('led', apiOnline ? 'bg-good' : 'bg-dim')} />
+          <span className="text-[12px] text-muted first-letter:uppercase">
             {t(apiOnline ? 'inspector api online' : 'client-side mode')}
           </span>
         </div>
 
-        <nav className="flex-1 overflow-y-auto pb-4">
+        <nav className="flex-1 overflow-y-auto px-2.5 pb-4">
           {GROUPS.map((group) => (
             <div key={group.id} className="mb-4">
-              <p className="label px-4 pb-2">{t(group.label)}</p>
+              <p className="px-2.5 pb-1 text-[11px] font-semibold text-dim first-letter:uppercase">{t(group.label)}</p>
               <ul>
                 {VIEWS.filter((view) => view.group === group.id).map((view) => {
                   const Icon = view.icon;
@@ -117,18 +117,18 @@ export function Sidebar({
                         onClick={() => onNavigate(view.id)}
                         aria-current={isActive ? 'page' : undefined}
                         className={cn(
-                          'group relative flex items-center gap-3 border-l-2 px-4 py-2.5 transition-colors',
+                          'group relative flex items-center gap-2.5 rounded-[8px] px-2.5 py-[7px] transition-colors',
                           isActive
-                            ? 'border-acid bg-acid/[0.06] text-ink'
-                            : 'border-transparent text-muted hover:border-edge hover:bg-white/[0.02] hover:text-ink',
+                            ? 'bg-acid text-white'
+                            : 'text-ink/85 hover:bg-ink/[0.06] hover:text-ink',
                         )}
                       >
-                        <Icon size={15} className={cn('shrink-0', isActive ? 'text-acid' : 'text-dim group-hover:text-muted')} />
-                        <span className="flex-1 font-mono text-[11px] uppercase tracking-[0.1em]">{t(view.label)}</span>
+                        <Icon size={16} strokeWidth={1.9} className={cn('shrink-0', isActive ? 'text-white' : 'text-acid')} />
+                        <span className="flex-1 text-[13.5px] font-medium tracking-[-0.01em]">{t(view.label)}</span>
                         <span
                           className={cn(
-                            'font-mono text-[9px]',
-                            isActive ? 'text-acid/70' : 'text-dim/60',
+                            'text-[11px] tabular-nums',
+                            isActive ? 'text-white/70' : 'text-dim/70',
                           )}
                         >
                           {view.key}
@@ -142,27 +142,27 @@ export function Sidebar({
           ))}
         </nav>
 
-        <div className="border-t border-line p-3">
+        <div className="border-t border-line/70 p-3">
           <button
             type="button"
             onClick={onOpenPalette}
-            className="flex w-full items-center justify-between border border-line bg-raise/30 px-2.5 py-2 text-muted transition-colors hover:border-edge hover:text-ink"
+            className="flex w-full items-center justify-between rounded-[10px] bg-ink/[0.05] px-3 py-2 text-muted transition-colors hover:bg-ink/[0.08] hover:text-ink"
           >
-            <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em]">
-              <Command size={12} />
+            <span className="flex items-center gap-2 text-[13px]">
+              <Command size={14} />
               {t('Command palette')}
             </span>
-            <kbd className="border border-edge px-1.5 py-0.5 font-mono text-[9px] text-dim">⌘K</kbd>
+            <kbd className="rounded-[5px] bg-ink/[0.07] px-1.5 py-0.5 font-sans text-[11px] text-dim">⌘K</kbd>
           </button>
           <button
             type="button"
             onClick={onOpenSettings}
-            className="mt-1.5 flex w-full items-center gap-2 px-2.5 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-dim transition-colors hover:text-ink"
+            className="mt-1 flex w-full items-center gap-2 rounded-[10px] px-3 py-2 text-[13px] text-muted transition-colors hover:bg-ink/[0.05] hover:text-ink"
           >
-            <Settings2 size={12} />
+            <Settings2 size={14} />
             {t('Settings')}
           </button>
-          <div className="mt-2 flex items-center justify-between px-2.5 font-mono text-[9px] uppercase tracking-[0.1em] text-dim/70">
+          <div className="mt-2 flex items-center justify-between px-3 text-[11px] text-dim/80">
             <span>v{__APP_VERSION__}</span>
             <span>{t('local-first')}</span>
           </div>

@@ -97,7 +97,7 @@ export function Email() {
       <SectionTitle
         kicker="mail"
         title="Email authentication"
-        right={<span className="font-mono text-[10px] uppercase tracking-[0.14em] text-dim">{t('spf · dkim · dmarc · mta-sts · bimi')}</span>}
+        right={<span className="text-[11px] uppercase tracking-[0.04em] text-dim font-semibold">{t('spf · dkim · dmarc · mta-sts · bimi')}</span>}
       />
 
       <Panel ticked label="domain" title="Audit a sending domain">
@@ -164,7 +164,7 @@ export function Email() {
               </div>
 
               <div className="mt-5 space-y-2 border-t border-line pt-3">
-                <div className="flex justify-between font-mono text-[10px] uppercase tracking-[0.1em] text-dim">
+                <div className="flex justify-between text-[11px] uppercase tracking-[0.04em] text-dim font-semibold">
                   <span>{t('mx targets')}</span>
                   <span>{report.mx.length}</span>
                 </div>
@@ -193,7 +193,7 @@ export function Email() {
                         <li key={check.id} className="flex items-start gap-2 text-[11px] leading-relaxed text-muted">
                           <span className="mt-1.5 h-1 w-1 shrink-0 bg-amber" />
                           <span>
-                            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink">{check.name}</span>
+                            <span className="text-[11px] text-ink font-medium">{check.name}</span>
                             {' — '}
                             {t(NEXT_STEPS[check.id] || '') || emailDetail(check.detail, t)}
                           </span>
@@ -206,7 +206,7 @@ export function Email() {
               <div className="mt-5 border-t border-line pt-3">
                 <div className="flex items-center justify-between">
                   <p className="label">{t('weighting')}</p>
-                  <span className="font-mono text-[9px] text-dim">{t('100 pts')}</span>
+                  <span className="font-mono text-[11px] text-dim">{t('100 pts')}</span>
                 </div>
                 <div className="mt-2 flex h-1.5 gap-px overflow-hidden">
                   {report.checks.map((check) => (
@@ -215,12 +215,12 @@ export function Email() {
                       title={`${check.name} ${check.weight} pts`}
                       style={{ width: `${check.weight}%` }}
                       className={cn(
-                        check.earned === check.weight ? 'bg-acid/70' : check.earned > 0 ? 'bg-amber/70' : 'bg-danger/50',
+                        check.earned === check.weight ? 'bg-good/80' : check.earned > 0 ? 'bg-amber/70' : 'bg-danger/50',
                       )}
                     />
                   ))}
                 </div>
-                <div className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[9px] uppercase tracking-[0.08em] text-dim">
+                <div className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] uppercase tracking-[0.04em] text-dim font-semibold">
                   {report.checks.map((check) => (
                     <span key={check.id}>
                       {check.name} <span className="text-muted">{check.weight}</span>
@@ -246,9 +246,9 @@ export function Email() {
                         />
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink">{check.name}</span>
+                            <span className="text-[11px] text-ink font-medium">{check.name}</span>
                             <Badge tone={statusTone(check.status)}>{check.status}</Badge>
-                            <span className="font-mono text-[9px] text-dim">
+                            <span className="font-mono text-[11px] text-dim">
                               {check.earned}/{check.weight} pts
                             </span>
                           </div>
@@ -258,7 +258,7 @@ export function Email() {
                               {check.records.slice(0, 2).map((record) => (
                                 <p
                                   key={record}
-                                  className="break-all border-l border-line bg-inset px-2 py-1 font-mono text-[10px] leading-relaxed text-dim"
+                                  className="break-all border-l border-line bg-inset px-2 py-1 font-mono text-[11px] leading-relaxed text-dim"
                                 >
                                   {record}
                                 </p>
@@ -281,7 +281,7 @@ export function Email() {
             flush
             actions={
               <>
-                <button type="button" className="btn btn-quiet h-7 px-2 py-0 text-[9px]" onClick={() => setDigOpen((open) => !open)}>
+                <button type="button" className="btn btn-quiet h-7 px-2 py-0 text-[11px]" onClick={() => setDigOpen((open) => !open)}>
                   {digOpen ? t('Hide') : t('Show')}
                 </button>
                 <button
@@ -313,7 +313,7 @@ export function Email() {
         <Panel>
           <div className="flex flex-col items-center gap-3 py-12 text-center">
             <Mail size={26} className="text-dim" />
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">{t('audit idle')}</p>
+            <p className="text-[11px] uppercase tracking-[0.04em] text-muted font-semibold">{t('audit idle')}</p>
             <p className="max-w-md text-[12px] leading-relaxed text-dim">
               {t('Enter a domain to score its SPF, DKIM, DMARC, MTA-STS, TLS-RPT and BIMI records on a 0–100 scale.')}
             </p>
@@ -374,13 +374,13 @@ export function Email() {
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone={smtp.reachable ? 'good' : 'bad'}>{smtp.reachable ? t('reachable') : t('unreachable')}</Badge>
               {isTlsDetails(smtp.tls) && smtp.tls.version && <Badge tone="info">{smtp.tls.version}</Badge>}
-              {smtp.elapsed_ms !== undefined && <span className="font-mono text-[10px] text-dim">{smtp.elapsed_ms} ms</span>}
+              {smtp.elapsed_ms !== undefined && <span className="font-mono text-[11px] text-dim">{smtp.elapsed_ms} ms</span>}
             </div>
-            <p className="whitespace-pre-line break-all font-mono text-[10.5px] text-muted">{smtp.banner?.join('\n') || t('No banner returned.')}</p>
+            <p className="whitespace-pre-line break-all font-mono text-[11.5px] text-muted">{smtp.banner?.join('\n') || t('No banner returned.')}</p>
             {capabilityChips(smtp).length > 0 && (
               <div className="flex flex-wrap gap-1">
                 {capabilityChips(smtp).map((cap: string) => (
-                  <span key={cap} className="border border-line px-1.5 py-0.5 font-mono text-[9px] text-dim">
+                  <span key={cap} className="border border-line px-1.5 py-0.5 font-mono text-[11px] text-dim">
                     {cap}
                   </span>
                 ))}

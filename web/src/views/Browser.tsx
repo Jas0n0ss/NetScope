@@ -55,7 +55,7 @@ export function Browser() {
       <SectionTitle
         kicker="client"
         title="Client signals"
-        right={<span className="font-mono text-[10px] uppercase tracking-[0.14em] text-dim">{t('fingerprint surface · live')}</span>}
+        right={<span className="text-[11px] uppercase tracking-[0.04em] text-dim font-semibold">{t('fingerprint surface · live')}</span>}
       />
 
       <Panel ticked label="device" title="Session identity">
@@ -78,7 +78,7 @@ export function Browser() {
             <span className="flex h-12 w-12 items-center justify-center border border-line bg-raise/40 text-acid">
               <MonitorSmartphone size={20} />
             </span>
-            <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-dim">
+            <div className="text-[11px] uppercase tracking-[0.04em] text-dim font-semibold">
               <p>{viewport.width} × {viewport.height}</p>
               <p className="mt-1">{window.devicePixelRatio}× dpr</p>
             </div>
